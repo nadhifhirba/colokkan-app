@@ -439,6 +439,17 @@ function normalizeText(value) {
     return String(value || '').toLowerCase();
 }
 
+// Cafe names, notes and report fields come back from the API and are rendered
+// with innerHTML. Escape them so a crafted report cannot inject markup.
+function escapeHtml(value) {
+    return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function getModeLabel(modeKey) {
     if (modeKey === 'focus') return t('modeFocus');
     if (modeKey === 'meeting') return t('modeMeeting');
@@ -966,14 +977,14 @@ function renderMapRadar() {
         const y = height - padding - (((Number(cafe.lat) - minLat) / latRange) * (height - (padding * 2)));
         const radius = 6 + Math.round((Number(cafe.confidenceScore || 0) / 100) * 8);
         const fill = cafe.id === bestMatchCafe?.id ? '#FAD80D' : '#6FC2FF';
-        const safeName = cafe.name.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        const safeName = escapeHtml(cafe.name);
         const label = featuredIds.has(cafe.id)
             ? `<text x="${x + radius + 6}" y="${y + 4}" font-size="11" font-weight="700" fill="#383838">${safeName}</text>`
             : '';
         return `
-            <g tabindex="0" role="button" aria-label="Buka detail ${safeName}" onclick="showDetail('${cafe.id}')">
+            <g tabindex="0" role="button" aria-label="Buka detail ${safeName}" onclick="showDetail('${escapeHtml(cafe.id)}')">
                 <circle cx="${x}" cy="${y}" r="${radius}" fill="${fill}" stroke="#383838" stroke-width="2"></circle>
-                <title>${safeName} | ${cafe.neighborhood} | ${cafe.wifi || '--'} Mbps | confidence ${cafe.confidenceScore || 0}/100</title>
+                <title>${safeName} | ${escapeHtml(cafe.neighborhood)} | ${escapeHtml(cafe.wifi || '--')} Mbps | confidence ${cafe.confidenceScore || 0}/100</title>
                 ${label}
             </g>
         `;
@@ -1027,15 +1038,15 @@ function renderAreaGrid() {
         <div class="area-card">
             <div style="display:flex; justify-content:space-between; gap:12px; align-items:start;">
                 <div>
-                    <h2 style="font-size:16px; margin:0;">${area.name}</h2>
+                    <h2 style="font-size:16px; margin:0;">${escapeHtml(area.name)}</h2>
                     <p class="area-card__meta">${area.total} spot · ${t('avgConfidence', { score: area.avgConfidence })}</p>
                 </div>
                 <span class="badge badge-muted">${t('topScore', { score: area.topCafe.score })}</span>
             </div>
             <div style="margin-top:12px;">
-                <strong>${area.topCafe.name}</strong>
-                <p class="area-card__meta">${area.topCafe.wifi} Mbps · ${area.topCafe.freshnessLabel}</p>
-                <button class="btn btn-primary" type="button" style="margin-top:12px;" onclick="showDetail('${area.topCafe.id}')">${t('lookTopSpot')}</button>
+                <strong>${escapeHtml(area.topCafe.name)}</strong>
+                <p class="area-card__meta">${escapeHtml(area.topCafe.wifi)} Mbps · ${escapeHtml(area.topCafe.freshnessLabel)}</p>
+                <button class="btn btn-primary" type="button" style="margin-top:12px;" onclick="showDetail('${escapeHtml(area.topCafe.id)}')">${t('lookTopSpot')}</button>
             </div>
         </div>
     `).join('');
@@ -1059,16 +1070,16 @@ function renderList() {
     }
 
     container.innerHTML = filteredCafes.map((cafe) => `
-        <button class="list-item${bestMatchCafe && cafe.id === bestMatchCafe.id ? ' list-item--featured' : ''}" type="button" role="listitem" data-cafe-id="${cafe.id}" aria-label="Buka detail ${cafe.name}, skor ${cafe.score}" onclick="showDetail('${cafe.id}')">
+        <button class="list-item${bestMatchCafe && cafe.id === bestMatchCafe.id ? ' list-item--featured' : ''}" type="button" role="listitem" data-cafe-id="${escapeHtml(cafe.id)}" aria-label="Buka detail ${escapeHtml(cafe.name)}, skor ${cafe.score}" onclick="showDetail('${escapeHtml(cafe.id)}')">
             <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
                 <div>
-                    <h2 style="font-size:16px; margin:0;">${cafe.name}</h2>
-                    <p class="list-item-location">${cafe.neighborhood}</p>
-                    <p class="list-item-meta">${cafe.plugs} · ${cafe.noise}</p>
-                    <span class="trust-badge">${cafe.confidenceScore || 0}/100 · ${cafe.freshnessLabel}</span>
+                    <h2 style="font-size:16px; margin:0;">${escapeHtml(cafe.name)}</h2>
+                    <p class="list-item-location">${escapeHtml(cafe.neighborhood)}</p>
+                    <p class="list-item-meta">${escapeHtml(cafe.plugs)} · ${escapeHtml(cafe.noise)}</p>
+                    <span class="trust-badge">${cafe.confidenceScore || 0}/100 · ${escapeHtml(cafe.freshnessLabel)}</span>
                 </div>
                 <div style="text-align:right;">
-                    <span class="badge badge-speed" style="font-size:12px;">${cafe.wifi || '--'} Mbps</span>
+                    <span class="badge badge-speed" style="font-size:12px;">${escapeHtml(cafe.wifi || '--')} Mbps</span>
                     <p class="list-item-score-label">Skor ${cafe.score}</p>
                 </div>
             </div>
@@ -1084,7 +1095,7 @@ function populateContributeOptions() {
     const options = Cafes
         .slice()
         .sort((a, b) => a.name.localeCompare(b.name, 'id'))
-        .map((cafe) => `<option value="${cafe.id}">${cafe.name}</option>`)
+        .map((cafe) => `<option value="${escapeHtml(cafe.id)}">${escapeHtml(cafe.name)}</option>`)
         .join('');
 
     select.innerHTML = `<option value="">Pilih spot</option>${options}`;
@@ -1392,17 +1403,17 @@ function renderAdminQueue() {
         <div class="admin-queue-item">
             <div style="display:flex; justify-content:space-between; gap:12px; align-items:start;">
                 <div>
-                    <strong>${item.cafeName}</strong>
-                    <p class="area-card__meta">${item.neighborhood} · ${item.reporterName || 'Anon'} · ${new Date(item.submittedAt).toLocaleString('id-ID')}</p>
+                    <strong>${escapeHtml(item.cafeName)}</strong>
+                    <p class="area-card__meta">${escapeHtml(item.neighborhood)} · ${escapeHtml(item.reporterName || 'Anon')} · ${new Date(item.submittedAt).toLocaleString('id-ID')}</p>
                 </div>
-                <span class="badge badge-muted">${item.wifiMbps} Mbps</span>
+                <span class="badge badge-muted">${escapeHtml(item.wifiMbps)} Mbps</span>
             </div>
-            <p class="area-card__meta" style="margin-top:8px;">${item.plugs} · ${item.noise}</p>
-            ${item.notes ? `<p style="margin-top:8px; font-size:12px;">${item.notes}</p>` : ''}
-            ${item.screenshotUrl ? `<a class="btn" style="margin-top:12px;" href="${item.screenshotUrl}" target="_blank" rel="noopener noreferrer">Lihat screenshot</a>` : ''}
+            <p class="area-card__meta" style="margin-top:8px;">${escapeHtml(item.plugs)} · ${escapeHtml(item.noise)}</p>
+            ${item.notes ? `<p style="margin-top:8px; font-size:12px;">${escapeHtml(item.notes)}</p>` : ''}
+            ${item.screenshotUrl ? `<a class="btn" style="margin-top:12px;" href="${escapeHtml(item.screenshotUrl)}" target="_blank" rel="noopener noreferrer">Lihat screenshot</a>` : ''}
             <div class="admin-queue-actions">
-                <button class="btn btn-primary" type="button" onclick="reviewReport('${item.id}', 'approve')">Approve</button>
-                <button class="btn" type="button" onclick="reviewReport('${item.id}', 'reject')">Reject</button>
+                <button class="btn btn-primary" type="button" onclick="reviewReport('${escapeHtml(item.id)}', 'approve')">Approve</button>
+                <button class="btn" type="button" onclick="reviewReport('${escapeHtml(item.id)}', 'reject')">Reject</button>
             </div>
         </div>
     `).join('');
