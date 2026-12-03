@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run lint
+      - name: Syntax check every shipped script
+        run: |
+          for f in src/app.js sw.js netlify/functions/*.js netlify/functions/_lib/*.js; do
+            node --check "$f"
+          done
+          echo "all scripts parse."
