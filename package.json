@@ -7,7 +7,7 @@
     "start": "npx serve .",
     "dev": "python3 -m http.server 8080",
     "lint": "eslint src/app.js",
-    "test": "echo 'No automated tests yet — manual test: python3 -m http.server 8080 and verify PWA install, offline mode, and form validation.' && exit 0"
+    "test": "node --test tests/lib.test.js"
   },
   "keywords": [
     "pwa",

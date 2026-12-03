@@ -17,6 +17,7 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       - name: Syntax check every shipped script
         run: |
           for f in src/app.js sw.js netlify/functions/*.js netlify/functions/_lib/*.js; do

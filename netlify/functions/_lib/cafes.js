@@ -306,6 +306,7 @@ async function buildSignedScreenshotMap(supabase, bucketName, reports) {
 }
 
 module.exports = {
+    slugify,
     syncSeedCafes,
     toClientCafe,
     recomputeCafeMetrics,
