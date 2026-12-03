@@ -57,6 +57,12 @@ To enable embedded Google Maps in production without putting sensitive Google AP
 
 If `GOOGLE_MAPS_BROWSER_KEY` is missing, the app automatically falls back to the built-in radar map.
 
+## Backend Setup
+
+Netlify hosts the site; Supabase holds the data. Full click-by-click steps: [docs/NETLIFY_SETUP.md](./docs/NETLIFY_SETUP.md).
+
+If the backend is not connected, `/.netlify/functions/get-cafes` returns `"source":"seed-fallback"` and the site shows the demo badge.
+
 ## Project Structure
 
 ```
