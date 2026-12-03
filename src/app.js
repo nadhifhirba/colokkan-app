@@ -484,32 +484,6 @@ function getCurrentForecastSlotKey(date = new Date()) {
     return `${weekdayType}_evening`;
 }
 
-function getCurrentForecastSignal(cafe) {
-    const summary = cafe.forecastSummary || {};
-    const slots = Array.isArray(summary.slots) ? summary.slots : [];
-    if (!slots.length) {
-        return {
-            text: t('forecastSeedOnly'),
-            tone: 'seed'
-        };
-    }
-
-    const slotKey = getCurrentForecastSlotKey();
-    const slot = slots.find((entry) => entry.key === slotKey);
-    if (!slot) {
-        return {
-            text: `${getSlotLabel(slotKey)} · ${t('forecastNeedsData')}`,
-            tone: 'seed'
-        };
-    }
-
-    const sentiment = slot.score >= 78 ? t('forecastGood') : slot.score >= 60 ? t('forecastMixed') : t('forecastRisky');
-    return {
-        text: `${getSlotLabel(slotKey)} · ${sentiment}`,
-        tone: slot.score >= 78 ? 'good' : slot.score >= 60 ? 'mixed' : 'risky'
-    };
-}
-
 function getForecastBoost(cafe) {
     const summary = cafe.forecastSummary || {};
     const slots = Array.isArray(summary.slots) ? summary.slots : [];

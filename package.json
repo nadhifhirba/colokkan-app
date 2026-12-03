@@ -6,7 +6,7 @@
   "scripts": {
     "start": "npx serve .",
     "dev": "python3 -m http.server 8080",
-    "lint": "npx eslint src/app.js --no-eslintrc -c '{\"env\":{\"browser\":true,\"es2021\":true},\"rules\":{\"no-unused-vars\":\"warn\",\"no-undef\":\"warn\"}}'",
+    "lint": "eslint src/app.js",
     "test": "echo 'No automated tests yet — manual test: python3 -m http.server 8080 and verify PWA install, offline mode, and form validation.' && exit 0"
   },
   "keywords": [
@@ -20,5 +20,8 @@
   "license": "MIT",
   "dependencies": {
     "@supabase/supabase-js": "^2.101.1"
+  },
+  "devDependencies": {
+    "eslint": "8.57.1"
   }
 }
