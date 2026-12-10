@@ -1,5 +1,5 @@
 /* sw.js */
-const CACHE_NAME = 'colokkan-cache-v4';
+const CACHE_NAME = 'colokkan-cache-v7';
 const urlsToCache = [
     '/',
     '/index.html',

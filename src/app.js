@@ -8,6 +8,14 @@ const TRANSLATIONS = {
         description: 'co.lok.kan — temukan coworking space, kafe, dan workspace terbaik di Jakarta. Cek WiFi speed, ketersediaan colokan, dan noise level sebelum datang.',
         searchPlaceholder: 'Cari area atau nama kafe...',
         filter: 'Filter',
+        breakerLabel: 'colokan tercatat di Jakarta',
+        breakerNote: 'Perkiraan dari catatan colokan {spots} spot yang lolos filter · {verified} punya laporan approved. Bukan sensor langsung.',
+        resetFilters: 'Hapus filter dan pencarian',
+        breakerEmpty: 'Tidak ada spot yang lolos filter.',
+        breakerScale: '1 kotak = {n} colokan · terang = lolos filter',
+        filterWifi: 'WiFi cepat (>50 Mbps)',
+        filterPlugs: 'Colokan melimpah',
+        filterNoise: 'Zona tenang',
         mapTab: 'Kawasan',
         listTab: 'Daftar',
         modeLabel: 'Mode kerja',
@@ -143,6 +151,14 @@ const TRANSLATIONS = {
         description: 'co.lok.kan helps you find the best coworking spaces and cafes in Jakarta. Check WiFi speed, power outlets, and noise level before you go.',
         searchPlaceholder: 'Search by area or cafe name...',
         filter: 'Filter',
+        breakerLabel: 'outlets logged across Jakarta',
+        breakerNote: 'Estimated from the outlet notes of {spots} spots passing the filters · {verified} have approved reports. Not a live sensor.',
+        resetFilters: 'Clear filters and search',
+        breakerEmpty: 'No spot passes the filters.',
+        breakerScale: '1 block = {n} outlets · lit = passes filters',
+        filterWifi: 'Fast WiFi (>50 Mbps)',
+        filterPlugs: 'Plenty of outlets',
+        filterNoise: 'Quiet zone',
         mapTab: 'Map',
         listTab: 'List',
         modeLabel: 'Work mode',
@@ -364,6 +380,9 @@ function applyLanguageToShell() {
 
     const updates = [
         ['filter-trigger', t('filter')],
+        ['filter-wifi-text', t('filterWifi')],
+        ['filter-plugs-text', t('filterPlugs')],
+        ['filter-noise-text', t('filterNoise')],
         ['map-tab-btn', t('mapTab')],
         ['list-tab-btn', t('listTab')],
         ['mode-label', t('modeLabel')],
@@ -702,10 +721,10 @@ function renderGoogleMarkers(cafes) {
         const pin = document.createElement('div');
         pin.style.width = cafe.id === bestMatchCafe?.id ? '18px' : '14px';
         pin.style.height = cafe.id === bestMatchCafe?.id ? '18px' : '14px';
-        pin.style.borderRadius = '999px';
-        pin.style.background = cafe.id === bestMatchCafe?.id ? '#FAD80D' : '#6FC2FF';
-        pin.style.border = '2px solid #383838';
-        pin.style.boxShadow = '2px 2px 0 #383838';
+        pin.style.borderRadius = '0';
+        pin.style.background = cafe.id === bestMatchCafe?.id ? '#FAD80D' : '#FFFFFF';
+        pin.style.border = '1.5px solid #111111';
+        pin.style.boxShadow = 'none';
         pin.title = cafe.name;
 
         const marker = new googleAdvancedMarkerClass({
@@ -919,6 +938,82 @@ function updateBestMatchCard(cafes = getFilteredCafes()) {
     actionNode.disabled = false;
 }
 
+function socketCount(cafe) {
+    const score = scorePlugs(cafe);
+    if (score >= 100) return 5;
+    if (score >= 78) return 4;
+    if (score >= 60) return 3;
+    if (score >= 46) return 2;
+    return 0;
+}
+
+function wifiRungs(cafe) {
+    const mbps = Number(cafe.wifi) || 0;
+    if (mbps >= 80) return 4;
+    if (mbps >= 50) return 3;
+    if (mbps >= 25) return 2;
+    return mbps > 0 ? 1 : 0;
+}
+
+function noiseSteps(cafe) {
+    const score = scoreNoise(cafe);
+    if (score >= 100) return 1;
+    if (score >= 78) return 2;
+    if (score >= 60) return 3;
+    if (score >= 52) return 4;
+    return 5;
+}
+
+function socketsHtml(filled, total, k = 0) {
+    let html = '';
+    for (let index = 0; index < total; index += 1) {
+        html += `<i class="sock${index < filled ? ' on' : ''}" style="--i:${index};--k:${k}"></i>`;
+    }
+    return `<span class="socks">${html}</span>`;
+}
+
+function barsHtml(kind, filled, total) {
+    let html = '';
+    for (let index = 0; index < total; index += 1) {
+        html += `<i class="${index < filled ? 'on' : ''}" style="--i:${index}"></i>`;
+    }
+    return `<span class="${kind}">${html}</span>`;
+}
+
+function renderBreaker(cafes) {
+    const countNode = document.getElementById('breaker-count');
+    const labelNode = document.getElementById('breaker-label');
+    const noteNode = document.getElementById('breaker-note');
+    const busNode = document.getElementById('breaker-bus');
+    if (!countNode || !labelNode || !noteNode || !busNode) return;
+
+    const total = Cafes.reduce((sum, cafe) => sum + socketCount(cafe), 0);
+    const lit = cafes.reduce((sum, cafe) => sum + socketCount(cafe), 0);
+    const verified = cafes.filter((cafe) => (Number(cafe.reportCount) || 0) > 0).length;
+    const slots = window.matchMedia('(max-width: 900px)').matches ? 12 : 24;
+    const perSlot = Math.max(1, Math.ceil(total / slots));
+    const filled = Math.round(lit / perSlot);
+    const scaleNode = document.getElementById('breaker-scale');
+    if (scaleNode) scaleNode.textContent = t('breakerScale', { n: perSlot });
+
+    countNode.textContent = String(lit);
+    labelNode.textContent = t('breakerLabel');
+    noteNode.textContent = cafes.length
+        ? t('breakerNote', { spots: cafes.length, verified })
+        : t('breakerEmpty');
+    busNode.innerHTML = socketsHtml(filled, Math.ceil(total / perSlot));
+}
+
+function relight() {
+    const targets = [document.getElementById('radar-view')];
+    targets.forEach((node) => {
+        if (!node) return;
+        node.classList.remove('relit');
+        void node.offsetWidth;
+        node.classList.add('relit');
+    });
+}
+
 function renderEmptyState(container, message) {
     container.innerHTML = `<div class="empty-state">${message}</div>`;
 }
@@ -950,14 +1045,14 @@ function renderMapRadar() {
         const x = padding + (((Number(cafe.lng) - minLng) / lngRange) * (width - (padding * 2)));
         const y = height - padding - (((Number(cafe.lat) - minLat) / latRange) * (height - (padding * 2)));
         const radius = 6 + Math.round((Number(cafe.confidenceScore || 0) / 100) * 8);
-        const fill = cafe.id === bestMatchCafe?.id ? '#FAD80D' : '#6FC2FF';
+        const fill = cafe.id === bestMatchCafe?.id ? '#FAD80D' : '#FFFFFF';
         const safeName = escapeHtml(cafe.name);
         const label = featuredIds.has(cafe.id)
-            ? `<text x="${x + radius + 6}" y="${y + 4}" font-size="11" font-weight="700" fill="#383838">${safeName}</text>`
+            ? `<text x="${x + radius + 6}" y="${y + 4}" font-size="11" font-weight="700" fill="#111111">${safeName}</text>`
             : '';
         return `
             <g tabindex="0" role="button" aria-label="Buka detail ${safeName}" onclick="showDetail('${escapeHtml(cafe.id)}')">
-                <circle cx="${x}" cy="${y}" r="${radius}" fill="${fill}" stroke="#383838" stroke-width="2"></circle>
+                <rect x="${x - radius}" y="${y - radius}" width="${radius * 2}" height="${radius * 2}" fill="${fill}" stroke="#111111" stroke-width="1.5"></rect>
                 <title>${safeName} | ${escapeHtml(cafe.neighborhood)} | ${escapeHtml(cafe.wifi || '--')} Mbps | confidence ${cafe.confidenceScore || 0}/100</title>
                 ${label}
             </g>
@@ -966,18 +1061,18 @@ function renderMapRadar() {
 
     container.innerHTML = `
         <svg viewBox="0 0 ${width} ${height}" aria-label="Radar spot kerja Jakarta">
-            <rect x="1" y="1" width="${width - 2}" height="${height - 2}" fill="transparent" stroke="#383838" stroke-width="2"></rect>
-            <text x="${padding}" y="28" font-size="12" font-weight="700" fill="#383838">${t('west')}</text>
-            <text x="${width - 90}" y="28" font-size="12" font-weight="700" fill="#383838">${t('east')}</text>
-            <text x="${padding}" y="${height - 12}" font-size="12" font-weight="700" fill="#383838">${t('north')}</text>
-            <text x="${width - 86}" y="${height - 12}" font-size="12" font-weight="700" fill="#383838">${t('south')}</text>
-            <line x1="${padding}" y1="${height / 2}" x2="${width - padding}" y2="${height / 2}" stroke="rgba(56,56,56,0.2)" stroke-dasharray="6 6"></line>
-            <line x1="${width / 2}" y1="${padding}" x2="${width / 2}" y2="${height - padding}" stroke="rgba(56,56,56,0.2)" stroke-dasharray="6 6"></line>
+            <rect x="1" y="1" width="${width - 2}" height="${height - 2}" fill="transparent" stroke="#111111" stroke-width="1"></rect>
+            <text x="${padding}" y="28" font-size="12" font-weight="700" fill="#111111">${t('west')}</text>
+            <text x="${width - 90}" y="28" font-size="12" font-weight="700" fill="#111111">${t('east')}</text>
+            <text x="${padding}" y="${height - 12}" font-size="12" font-weight="700" fill="#111111">${t('north')}</text>
+            <text x="${width - 86}" y="${height - 12}" font-size="12" font-weight="700" fill="#111111">${t('south')}</text>
+            <line x1="${padding}" y1="${height / 2}" x2="${width - padding}" y2="${height / 2}" stroke="rgba(17,17,17,0.3)" stroke-dasharray="6 6"></line>
+            <line x1="${width / 2}" y1="${padding}" x2="${width / 2}" y2="${height - padding}" stroke="rgba(17,17,17,0.3)" stroke-dasharray="6 6"></line>
             ${dots}
         </svg>
         <div class="map-radar__legend">
-            <span><i style="width:10px;height:10px;border-radius:999px;background:#FAD80D;border:2px solid #383838;display:inline-block;"></i> ${t('bestMatchLegend')}</span>
-            <span><i style="width:10px;height:10px;border-radius:999px;background:#6FC2FF;border:2px solid #383838;display:inline-block;"></i> ${t('otherSpotsLegend')}</span>
+            <span><i class="is-best"></i> ${t('bestMatchLegend')}</span>
+            <span><i></i> ${t('otherSpotsLegend')}</span>
             <span>${t('markerSizeLegend')}</span>
         </div>
     `;
@@ -1010,17 +1105,17 @@ function renderAreaGrid() {
 
     areaGrid.innerHTML = areas.map((area) => `
         <div class="area-card">
-            <div style="display:flex; justify-content:space-between; gap:12px; align-items:start;">
+            <div class="area-card__head">
                 <div>
-                    <h2 style="font-size:16px; margin:0;">${escapeHtml(area.name)}</h2>
+                    <h2>${escapeHtml(area.name)}</h2>
                     <p class="area-card__meta">${area.total} spot · ${t('avgConfidence', { score: area.avgConfidence })}</p>
                 </div>
-                <span class="badge badge-muted">${t('topScore', { score: area.topCafe.score })}</span>
+                <span class="badge">${t('topScore', { score: area.topCafe.score })}</span>
             </div>
-            <div style="margin-top:12px;">
+            <div class="area-card__top">
                 <strong>${escapeHtml(area.topCafe.name)}</strong>
                 <p class="area-card__meta">${escapeHtml(area.topCafe.wifi)} Mbps · ${escapeHtml(area.topCafe.freshnessLabel)}</p>
-                <button class="btn btn-primary" type="button" style="margin-top:12px;" onclick="showDetail('${escapeHtml(area.topCafe.id)}')">${t('lookTopSpot')}</button>
+                <button class="btn btn-primary" type="button" onclick="showDetail('${escapeHtml(area.topCafe.id)}')">${t('lookTopSpot')}</button>
             </div>
         </div>
     `).join('');
@@ -1032,6 +1127,7 @@ function renderList() {
 
     const filteredCafes = getFilteredCafes();
     updateBestMatchCard(filteredCafes);
+    renderBreaker(filteredCafes);
     renderGoNowCard();
     renderAreaGrid();
     if (currentTab === 'map') {
@@ -1039,24 +1135,33 @@ function renderList() {
     }
 
     if (!filteredCafes.length) {
-        renderEmptyState(container, t('emptyList'));
+        renderEmptyState(container, `${t('emptyList')}<br><button class="btn" type="button" onclick="resetFilters()">${t('resetFilters')}</button>`);
         return;
     }
 
-    container.innerHTML = filteredCafes.map((cafe) => `
+    container.innerHTML = filteredCafes.map((cafe, index) => `
         <button class="list-item${bestMatchCafe && cafe.id === bestMatchCafe.id ? ' list-item--featured' : ''}" type="button" role="listitem" data-cafe-id="${escapeHtml(cafe.id)}" aria-label="Buka detail ${escapeHtml(cafe.name)}, skor ${cafe.score}" onclick="showDetail('${escapeHtml(cafe.id)}')">
-            <div style="display:flex; justify-content:space-between; align-items:start; gap:12px;">
-                <div>
-                    <h2 style="font-size:16px; margin:0;">${escapeHtml(cafe.name)}</h2>
-                    <p class="list-item-location">${escapeHtml(cafe.neighborhood)}</p>
-                    <p class="list-item-meta">${escapeHtml(cafe.plugs)} · ${escapeHtml(cafe.noise)}</p>
-                    <span class="trust-badge">${cafe.confidenceScore || 0}/100 · ${escapeHtml(cafe.freshnessLabel)}</span>
+            <div class="list-item__name">
+                <h2>${escapeHtml(cafe.name)}</h2>
+                <p class="list-item-location">${escapeHtml(cafe.neighborhood)}</p>
+                <p class="list-item-meta">${escapeHtml(cafe.plugs)} · ${escapeHtml(cafe.noise)}</p>
+                <span class="trust-badge">${cafe.confidenceScore || 0}/100 · ${escapeHtml(cafe.freshnessLabel)}</span>
+            </div>
+            <div class="cell cell--socks">
+                ${socketsHtml(socketCount(cafe), 5, Math.min(index, 8))}
+                <span class="cell__fig">${socketCount(cafe)}/5</span>
+            </div>
+            <div class="list-item__viz">
+                <div class="cell cell--wifi">
+                    ${barsHtml('ladder', wifiRungs(cafe), 4)}
+                    <span class="cell__fig">${escapeHtml(cafe.wifi || '--')} Mbps</span>
                 </div>
-                <div style="text-align:right;">
-                    <span class="badge badge-speed" style="font-size:12px;">${escapeHtml(cafe.wifi || '--')} Mbps</span>
-                    <p class="list-item-score-label">Skor ${cafe.score}</p>
+                <div class="cell cell--noise">
+                    ${barsHtml('eq', noiseSteps(cafe), 5)}
+                    <span class="cell__fig">${noiseSteps(cafe)}/5</span>
                 </div>
             </div>
+            <div class="cell cell--score">${cafe.score}</div>
         </button>
     `).join('');
 }
@@ -1075,16 +1180,6 @@ function populateContributeOptions() {
     select.innerHTML = `<option value="">Pilih spot</option>${options}`;
     if (currentValue) {
         select.value = currentValue;
-    }
-}
-
-function toggleModal(id, show) {
-    const modal = document.getElementById(id);
-    if (modal) {
-        modal.hidden = !show;
-        modal.style.display = show ? 'flex' : 'none';
-        modal.setAttribute('aria-hidden', show ? 'false' : 'true');
-        document.body.style.overflow = show ? 'hidden' : '';
     }
 }
 
@@ -1134,6 +1229,7 @@ function setWorkMode(mode) {
     currentMode = mode;
     updateModeButtons();
     renderList();
+    relight();
 }
 
 function openBestMatch() {
@@ -1240,7 +1336,10 @@ function showDetail(cafeId) {
     document.getElementById('detail-noise').textContent = cafe.noise || '--';
     document.getElementById('detail-address').textContent = cafe.address || cafe.neighborhood || 'Alamat belum tersedia';
     document.getElementById('detail-hours').textContent = t('detailHours');
-    document.getElementById('detail-aesthetic').textContent = cafe.rating ? '⭐'.repeat(Math.max(1, Math.round(cafe.rating))) : '⭐⭐⭐⭐';
+    document.getElementById('detail-aesthetic').textContent = cafe.rating ? `${Number(cafe.rating).toFixed(1)} / 5` : '--';
+    document.getElementById('detail-wifi-viz').innerHTML = barsHtml('ladder', wifiRungs(cafe), 4);
+    document.getElementById('detail-plugs-viz').innerHTML = socketsHtml(socketCount(cafe), 5);
+    document.getElementById('detail-noise-viz').innerHTML = barsHtml('eq', noiseSteps(cafe), 5);
     document.getElementById('detail-map-link').href = buildMapsSearchUrl(cafe);
     document.getElementById('detail-freshness').textContent = getFreshnessLabel(cafe);
     document.getElementById('detail-confidence').textContent = `${cafe.confidenceScore || 0}/100`;
@@ -1249,12 +1348,22 @@ function showDetail(cafeId) {
     renderForecastCard(cafe);
 }
 
+function resetFilters() {
+    ['filter-wifi', 'filter-plugs', 'filter-noise'].forEach((id) => {
+        document.getElementById(id).checked = false;
+    });
+    const searchNode = document.getElementById('search-input');
+    if (searchNode) searchNode.value = '';
+    searchQuery = '';
+    applyFilters();
+}
+
 function applyFilters() {
     activeFilters.wifi = document.getElementById('filter-wifi').checked;
     activeFilters.plugs = document.getElementById('filter-plugs').checked;
     activeFilters.noise = document.getElementById('filter-noise').checked;
-    toggleModal('filter-modal', false);
     renderList();
+    relight();
 }
 
 function fileToDataUrl(file) {
@@ -1277,11 +1386,11 @@ async function handleFileUpload(input) {
     try {
         selectedScreenshotDataUrl = await fileToDataUrl(input.files[0]);
         statusNode.textContent = t('uploadReady', { name: input.files[0].name });
-        statusNode.style.color = 'var(--mother-teal)';
+        statusNode.style.color = 'var(--ok)';
     } catch (error) {
         selectedScreenshotDataUrl = '';
         statusNode.textContent = t('uploadFailed');
-        statusNode.style.color = 'red';
+        statusNode.style.color = 'var(--bad)';
     }
 }
 
@@ -1313,33 +1422,33 @@ async function handleFormSubmit(event) {
 
     if (!payload.cafeId) {
         statusNode.textContent = t('chooseCafeFirst');
-        statusNode.style.color = 'red';
+        statusNode.style.color = 'var(--bad)';
         statusNode.style.display = 'block';
         return;
     }
 
     if (!shouldUseBackend()) {
         statusNode.textContent = t('backendNeededSubmit');
-        statusNode.style.color = 'red';
+        statusNode.style.color = 'var(--bad)';
         statusNode.style.display = 'block';
         return;
     }
 
     try {
         statusNode.textContent = t('submitting');
-        statusNode.style.color = 'var(--charcoal)';
+        statusNode.style.color = 'var(--ink)';
         statusNode.style.display = 'block';
         const result = await apiFetch('submit-report', {
             method: 'POST',
             body: JSON.stringify(payload)
         });
         statusNode.textContent = result.message || t('submitSuccess');
-        statusNode.style.color = 'var(--mother-teal)';
+        statusNode.style.color = 'var(--ok)';
         resetContributionForm();
         renderProfileSummary();
     } catch (error) {
         statusNode.textContent = error.message;
-        statusNode.style.color = 'red';
+        statusNode.style.color = 'var(--bad)';
     }
 }
 
@@ -1356,7 +1465,7 @@ function setAdminStatus(message, tone) {
     const node = document.getElementById('admin-status');
     node.textContent = message;
     node.style.display = 'block';
-    node.style.color = tone === 'error' ? 'red' : tone === 'success' ? 'var(--mother-teal)' : 'var(--charcoal)';
+    node.style.color = tone === 'error' ? 'var(--bad)' : tone === 'success' ? 'var(--ok)' : 'var(--ink)';
 }
 
 function renderAdminQueue() {
@@ -1465,18 +1574,6 @@ async function reviewReport(reportId, action) {
     }
 }
 
-document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-        toggleModal('filter-modal', false);
-    }
-});
-
-document.addEventListener('click', (event) => {
-    if (event.target.id === 'filter-modal') {
-        toggleModal('filter-modal', false);
-    }
-});
-
 const searchInput = document.getElementById('search-input');
 if (searchInput) {
     searchInput.addEventListener('input', (event) => {
@@ -1495,9 +1592,11 @@ switchTab(currentTab);
 updateModeButtons();
 renderAreaGrid();
 renderList();
+relight();
 loadCafes();
 
 window.applyFilters = applyFilters;
+window.resetFilters = resetFilters;
 window.handleFileUpload = handleFileUpload;
 window.handleFormSubmit = handleFormSubmit;
 window.openBestMatch = openBestMatch;
@@ -1512,4 +1611,3 @@ window.showDetail = showDetail;
 window.showProfile = showProfile;
 window.showRadar = showRadar;
 window.switchTab = switchTab;
-window.toggleModal = toggleModal;

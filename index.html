@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>co.lok.kan | Temukan Workspace Terbaik di Jakarta</title>
     <meta name="description" content="co.lok.kan — temukan coworking space, kafe, dan workspace terbaik di Jakarta. Cek WiFi speed, ketersediaan colokan, dan noise level sebelum datang.">
-    <meta name="theme-color" content="#383838">
+    <meta name="theme-color" content="#111111">
     <meta name="robots" content="index, follow">
 
     <!-- Open Graph -->
@@ -22,6 +22,9 @@
     <meta name="twitter:description" content="Cek WiFi speed, ketersediaan colokan, dan noise level sebelum datang ke kafe atau coworking space di Jakarta.">
     <meta name="twitter:image" content="https://colokkan.netlify.app/icon-512.png">
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Space+Mono:wght@400;700&display=swap">
     <link rel="stylesheet" href="src/styles/global.css">
     <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -33,89 +36,108 @@
     <a href="#main-content" class="skip-link">Langsung ke konten</a>
 
     <div id="app">
-        <!-- Brand Header Bar -->
-        <div class="brand-bar">
-            <svg width="32" height="32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-                <!-- Plug Prongs -->
-                <rect x="35" y="10" width="8" height="20" fill="var(--mother-yellow)" rx="2" />
-                <rect x="57" y="10" width="8" height="20" fill="var(--mother-yellow)" rx="2" />
-                <!-- Letter C / Plug Body -->
-                <path d="M75 40 C 75 25, 25 25, 25 55 C 25 85, 75 85, 75 70" stroke="var(--mother-blue)"
-                    stroke-width="12" fill="none" stroke-linecap="round" />
-                <!-- Central Connection -->
-                <circle cx="50" cy="55" r="6" fill="var(--white)" />
-            </svg>
-            <span style="font-weight: 700; font-size: 20px; letter-spacing: 0.15em;">CO.LOK.KAN</span>
-        </div>
-
-        <!-- Persistent Search Header -->
-        <div class="header" style="top: 40px; height: 60px;">
-            <input type="text" class="search-input" id="search-input" placeholder="Cari area atau nama kafe..." aria-label="Cari area atau nama kafe...">
-            <div class="lang-toggle" role="group" aria-label="Language switcher">
-                <button class="lang-btn active" id="lang-id-btn" type="button" onclick="setLanguage('id')">ID</button>
-                <button class="lang-btn" id="lang-en-btn" type="button" onclick="setLanguage('en')">EN</button>
-            </div>
-            <button class="btn" id="filter-trigger" style="padding: 8px 16px; background: var(--white);"
-                onclick="toggleModal('filter-modal', true)" aria-label="Buka filter">Filter</button>
-        </div>
-
-        <!-- Main Content Area -->
-        <main id="main-content" class="container" style="padding-bottom: 80px;">
-
-            <!-- View A: Radar (Tabbed) -->
-            <div id="radar-view">
-                <div class="tab-strip" role="tablist" aria-label="Tampilan radar">
-                    <button class="tab-btn" id="map-tab-btn" data-tab="map" role="tab" aria-selected="false" onclick="switchTab('map')" aria-label="Tampilkan tampilan kawasan">Kawasan</button>
-                    <button class="tab-btn active" id="list-tab-btn" data-tab="list" role="tab" aria-selected="true" onclick="switchTab('list')" aria-label="Tampilkan daftar">Daftar</button>
+        <aside class="rail">
+            <div class="rail__inner">
+            <div class="brand-bar">
+                <svg width="32" height="32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                    <rect x="35" y="10" width="8" height="20" fill="var(--yellow)" />
+                    <rect x="57" y="10" width="8" height="20" fill="var(--yellow)" />
+                    <path d="M75 40 C 75 25, 25 25, 25 55 C 25 85, 75 85, 75 70" stroke="#FFFFFF" stroke-width="12" fill="none" stroke-linecap="round" />
+                    <circle cx="50" cy="55" r="6" fill="var(--yellow)" />
+                </svg>
+                <span class="brand-bar__name">co.lok.kan</span>
+                <div class="lang-toggle" role="group" aria-label="Language switcher">
+                    <button class="lang-btn active" id="lang-id-btn" type="button" onclick="setLanguage('id')">ID</button>
+                    <button class="lang-btn" id="lang-en-btn" type="button" onclick="setLanguage('en')">EN</button>
                 </div>
+            </div>
 
-                <div class="card mode-rail card--compact">
+            <div class="header">
+                <input type="text" class="search-input" id="search-input" placeholder="Cari area atau nama kafe..." aria-label="Cari area atau nama kafe...">
+            </div>
+
+            <div class="rail__switches">
+                <div class="switch-group" role="group" aria-labelledby="mode-label">
                     <span class="section-label" id="mode-label">Mode kerja</span>
-                    <div class="mode-chips" role="group" aria-label="Pilih mode kerja">
+                    <div class="mode-chips">
                         <button class="mode-chip" id="mode-focus-btn" data-mode="focus" type="button" onclick="setWorkMode('focus')" aria-pressed="true">Fokus</button>
                         <button class="mode-chip" id="mode-meeting-btn" data-mode="meeting" type="button" onclick="setWorkMode('meeting')" aria-pressed="false">Meeting</button>
                         <button class="mode-chip" id="mode-vibe-btn" data-mode="vibe" type="button" onclick="setWorkMode('vibe')" aria-pressed="false">Ngopi santai</button>
                         <button class="mode-chip" id="mode-all-btn" data-mode="all" type="button" onclick="setWorkMode('all')" aria-pressed="false">Semua</button>
                     </div>
-                    <div class="best-match">
-                        <div>
-                            <span class="section-label" id="best-match-label">Pilihan terbaik sekarang</span>
-                            <h2 class="best-match-title" id="best-match-name">Memuat spot terbaik...</h2>
-                            <p class="best-match-copy" id="best-match-meta">Skor akan muncul setelah daftar spot dihitung.</p>
-                            <p class="best-match-copy" id="best-match-reason">Pilih mode untuk melihat rekomendasi yang paling cocok.</p>
-                            <div style="margin-top: 12px;">
-                                <button class="btn btn-primary" id="best-match-action" type="button" onclick="openBestMatch()" aria-label="Buka rekomendasi terbaik">Buka rekomendasi</button>
-                            </div>
-                        </div>
-                        <div class="best-match-score" aria-live="polite">
-                            <strong id="best-match-score">--</strong>
-                            <span id="best-match-score-label">Skor kecocokan</span>
-                        </div>
+                </div>
+                <div class="switch-group" role="group" aria-labelledby="filter-trigger">
+                    <span class="section-label" id="filter-trigger">Filter</span>
+                    <div class="switch-list">
+                        <label class="switch"><input type="checkbox" id="filter-wifi" onchange="applyFilters()"><span class="switch__track" aria-hidden="true"></span><span class="switch__text" id="filter-wifi-text">WiFi cepat (&gt;50 Mbps)</span></label>
+                        <label class="switch"><input type="checkbox" id="filter-plugs" onchange="applyFilters()"><span class="switch__track" aria-hidden="true"></span><span class="switch__text" id="filter-plugs-text">Colokan melimpah</span></label>
+                        <label class="switch"><input type="checkbox" id="filter-noise" onchange="applyFilters()"><span class="switch__track" aria-hidden="true"></span><span class="switch__text" id="filter-noise-text">Zona tenang</span></label>
                     </div>
+                </div>
+            </div>
+            </div>
+        </aside>
 
-                    <div class="go-now-card">
-                        <div>
-                            <span class="section-label" id="go-now-label">Go now</span>
-                            <h2 class="best-match-title" id="go-now-name">Mencari spot terbaik buat sekarang...</h2>
-                            <p class="best-match-copy" id="go-now-meta">Forecast, confidence, dan mode kerja akan dipadukan di sini.</p>
-                            <p class="best-match-copy" id="go-now-copy">Nyalakan lokasi supaya ranking ini bisa mempertimbangkan jarak tempuh juga.</p>
-                            <div class="go-now-actions">
-                                <button class="btn btn-primary" id="go-now-action" type="button" onclick="openGoNowSpot()">Lihat spot</button>
-                                <button class="btn" id="go-now-location-btn" type="button" onclick="requestUserLocation()">Pakai lokasi</button>
+        <main id="main-content" class="stage">
+
+            <div id="radar-view">
+                <section class="breaker" aria-live="polite">
+                    <p class="breaker__count" id="breaker-count">--</p>
+                    <div class="breaker__text">
+                        <p class="breaker__label" id="breaker-label">colokan tercatat di Jakarta</p>
+                        <p class="breaker__note" id="breaker-note">Dihitung dari catatan colokan tiap spot.</p>
+                    </div>
+                    <div class="breaker__bus" id="breaker-bus" aria-hidden="true"></div>
+                    <p class="breaker__scale" id="breaker-scale"></p>
+                </section>
+
+                <div class="panels">
+                    <section class="panel">
+                        <span class="section-label" id="best-match-label">Pilihan terbaik sekarang</span>
+                        <div class="panel__body">
+                            <div>
+                                <h2 class="best-match-title" id="best-match-name">Memuat spot terbaik...</h2>
+                                <p class="best-match-copy" id="best-match-meta">Skor akan muncul setelah daftar spot dihitung.</p>
+                                <p class="best-match-copy" id="best-match-reason">Pilih mode untuk melihat rekomendasi yang paling cocok.</p>
+                            </div>
+                            <div class="best-match-score" aria-live="polite">
+                                <strong id="best-match-score">--</strong>
+                                <span id="best-match-score-label">Skor kecocokan</span>
                             </div>
                         </div>
-                        <div class="best-match-score" aria-live="polite">
-                            <strong id="go-now-score">--</strong>
-                            <span id="go-now-score-label">Skor berangkat</span>
+                        <button class="btn btn-primary" id="best-match-action" type="button" onclick="openBestMatch()" aria-label="Buka rekomendasi terbaik">Buka rekomendasi</button>
+                    </section>
+
+                    <section class="panel">
+                        <span class="section-label" id="go-now-label">Go now</span>
+                        <div class="panel__body">
+                            <div>
+                                <h2 class="best-match-title" id="go-now-name">Mencari spot terbaik buat sekarang...</h2>
+                                <p class="best-match-copy" id="go-now-meta">Forecast, confidence, dan mode kerja akan dipadukan di sini.</p>
+                                <p class="best-match-copy" id="go-now-copy">Nyalakan lokasi supaya ranking ini bisa mempertimbangkan jarak tempuh juga.</p>
+                            </div>
+                            <div class="best-match-score" aria-live="polite">
+                                <strong id="go-now-score">--</strong>
+                                <span id="go-now-score-label">Skor berangkat</span>
+                            </div>
                         </div>
-                    </div>
+                        <div class="go-now-actions">
+                            <button class="btn btn-primary" id="go-now-action" type="button" onclick="openGoNowSpot()">Lihat spot</button>
+                            <button class="btn" id="go-now-location-btn" type="button" onclick="requestUserLocation()">Pakai lokasi</button>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="tab-strip" role="tablist" aria-label="Tampilan radar">
+                    <button class="tab-btn" id="map-tab-btn" data-tab="map" role="tab" aria-selected="false" onclick="switchTab('map')" aria-label="Tampilkan tampilan kawasan">Kawasan</button>
+                    <button class="tab-btn active" id="list-tab-btn" data-tab="list" role="tab" aria-selected="true" onclick="switchTab('list')" aria-label="Tampilkan daftar">Daftar</button>
                 </div>
 
                 <div id="map-tab" class="tab-content tab-content--map">
                     <div class="map-panel">
                         <div class="map-shell" id="map-shell">
                             <div>
-                                <span class="map-shell__eyebrow" id="map-shell-eyebrow">Map mode</span>
+                                <span class="map-shell__status" id="map-shell-eyebrow">Map mode</span>
                                 <h2 class="map-shell__title" id="map-shell-title">Google Maps aktif hanya kalau browser key sudah direstrict</h2>
                                 <p class="map-shell__copy" id="map-shell-copy">Kalau key belum dikonfigurasi, app otomatis jatuh balik ke radar lokal tanpa third-party map.</p>
                             </div>
@@ -130,50 +152,47 @@
                 </div>
 
                 <div id="list-tab" class="tab-content" style="display: none;">
+                    <div class="list-head" aria-hidden="true">
+                        <span>Spot</span><span>Colokan</span><span>WiFi</span><span>Noise · 5 ramai</span><span>Skor</span>
+                    </div>
                     <div id="cafe-list" role="list" aria-label="Daftar spot kerja">
-                        <!-- Spot list will be injected here -->
                     </div>
                 </div>
             </div>
 
-            <!-- View C: Cafe Detail (Hidden by default) -->
             <div id="detail-view" style="display: none;">
-                <button class="btn" id="detail-back-btn" style="margin-bottom: 20px;" onclick="showRadar()" aria-label="Kembali ke radar">← Kembali ke radar</button>
-                <div class="hero-carousel">
-                    <div class="card"
-                        style="height: 200px; display: flex; align-items: center; justify-content: center; background: #ddd;">
-                        [ TEMPAT GALERI FOTO ]
-                    </div>
-                </div>
+                <button class="btn" id="detail-back-btn" onclick="showRadar()" aria-label="Kembali ke radar">← Kembali ke radar</button>
                 <h1 id="detail-name">Nama spot</h1>
 
-                <h2 style="font-size: 14px; margin-top: 30px;" id="detail-vitals-label">Tanda vital WFC</h2>
-                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
-                    <div class="card" style="text-align: center;">
-                        <span style="font-size: 24px; font-weight: 700;" id="detail-wifi">55</span>
-                        <div style="font-size: 10px; font-weight: 700;">MBPS</div>
+                <h2 class="section-title" id="detail-vitals-label">Tanda vital WFC</h2>
+                <div class="vitals">
+                    <div class="vital">
+                        <span class="section-label">WiFi</span>
+                        <div class="vital__figure"><span id="detail-wifi">55</span><small>Mbps</small></div>
+                        <div class="vital__viz" id="detail-wifi-viz" aria-hidden="true"></div>
                     </div>
-                    <div class="card" style="text-align: center;">
-                        <span style="font-size: 12px; font-weight: 700;" id="detail-plugs">PLENTY</span>
-                        <div style="font-size: 10px; font-weight: 700;">PLUGS</div>
+                    <div class="vital">
+                        <span class="section-label">Colokan</span>
+                        <div class="vital__figure vital__figure--text"><span id="detail-plugs">--</span></div>
+                        <div class="vital__viz" id="detail-plugs-viz" aria-hidden="true"></div>
                     </div>
-                    <div class="card" style="text-align: center;">
-                        <span style="font-size: 12px; font-weight: 700;" id="detail-noise">CALM</span>
-                        <div style="font-size: 10px; font-weight: 700;">NOISE</div>
+                    <div class="vital">
+                        <span class="section-label">Noise</span>
+                        <div class="vital__figure vital__figure--text"><span id="detail-noise">--</span></div>
+                        <div class="vital__viz" id="detail-noise-viz" aria-hidden="true"></div>
                     </div>
                 </div>
 
                 <div class="card">
                     <h2 id="detail-info-label">Info</h2>
                     <p id="detail-address">Alamat di sini...</p>
-                    <p style="font-weight: 700; margin-top: 10px;">Jam buka: <span id="detail-hours">8:00 - 20:00</span>
-                    </p>
-                    <a href="#" id="detail-map-link" class="btn btn-primary" style="margin-top: 15px; width: 100%;" target="_blank" rel="noopener noreferrer" aria-label="Buka lokasi di Google Maps">Buka di Maps</a>
+                    <p class="detail-hours">Jam buka: <span id="detail-hours">8:00 - 20:00</span></p>
+                    <a href="#" id="detail-map-link" class="btn btn-primary" target="_blank" rel="noopener noreferrer" aria-label="Buka lokasi di Google Maps">Buka di Maps</a>
                 </div>
 
                 <div class="card">
                     <h2 id="detail-vibe-label">Vibe interior</h2>
-                    <div id="detail-aesthetic" style="font-size: 20px;">⭐⭐⭐⭐</div>
+                    <div id="detail-aesthetic" class="detail-rating">--</div>
                 </div>
 
                 <div class="card">
@@ -192,7 +211,7 @@
                             <strong id="detail-report-count">0</strong>
                         </div>
                     </div>
-                    <ul id="verification-list" style="list-style: none; font-size: 12px;">
+                    <ul id="verification-list" class="plain-list">
                         <li>• Belum ada laporan yang lolos review.</li>
                     </ul>
                 </div>
@@ -217,14 +236,13 @@
                 </div>
             </div>
 
-            <!-- View D: Contribute (Hidden by default) -->
             <div id="contribute-view" style="display: none;">
                 <h1 id="contribute-title">Tambah laporan</h1>
                 <div class="card">
                     <form id="contribute-form" onsubmit="handleFormSubmit(event)">
-                        <div style="margin-bottom: 20px;">
-                            <label id="contribute-cafe-label" style="display:block; font-weight:700; margin-bottom:8px;">Pilih spot</label>
-                            <select class="search-input" style="width:100%;" id="contribute-cafe-select" aria-label="Pilih kafe">
+                        <div class="field">
+                            <label id="contribute-cafe-label" for="contribute-cafe-select">Pilih spot</label>
+                            <select class="search-input" id="contribute-cafe-select" aria-label="Pilih kafe">
                                 <option value="">Pilih spot</option>
                                 <option>Common Grounds</option>
                                 <option>Giyanti Coffee</option>
@@ -232,34 +250,35 @@
                             </select>
                         </div>
 
-                        <div style="margin-bottom: 20px;">
-                            <label id="contribute-reporter-label" style="display:block; font-weight:700; margin-bottom:8px;">Nama pelapor</label>
-                            <input type="text" class="search-input" style="width:100%;" id="reporter-name" maxlength="80" placeholder="Nama panggilan kamu">
+                        <div class="field">
+                            <label id="contribute-reporter-label" for="reporter-name">Nama pelapor</label>
+                            <input type="text" class="search-input" id="reporter-name" maxlength="80" placeholder="Nama panggilan kamu">
                         </div>
 
-                        <div style="margin-bottom: 20px;">
-                            <label id="contribute-wifi-label" style="display:block; font-weight:700; margin-bottom:8px;">Hasil speedtest (Mbps)</label>
-                            <input type="number" class="search-input" style="width:100%;" id="contribute-wifi" min="1" max="2000" placeholder="Contoh: 68">
+                        <div class="field">
+                            <label id="contribute-wifi-label" for="contribute-wifi">Hasil speedtest (Mbps)</label>
+                            <input type="number" class="search-input" id="contribute-wifi" min="1" max="2000" placeholder="Contoh: 68">
                         </div>
 
-                        <div style="margin-bottom: 20px;">
-                            <label id="contribute-observed-at-label" style="display:block; font-weight:700; margin-bottom:8px;">Waktu kondisi ini kamu lihat</label>
-                            <input type="datetime-local" class="search-input" style="width:100%;" id="contribute-observed-at">
+                        <div class="field">
+                            <label id="contribute-observed-at-label" for="contribute-observed-at">Waktu kondisi ini kamu lihat</label>
+                            <input type="datetime-local" class="search-input" id="contribute-observed-at">
                         </div>
 
-                        <div style="margin-bottom: 20px;">
-                            <label id="contribute-screenshot-label" style="display:block; font-weight:700; margin-bottom:8px;">Upload screenshot speedtest</label>
-                            <div class="card" style="border-style: dashed; text-align: center; cursor: pointer;" aria-label="Unggah screenshot speedtest, klik untuk pilih file"
-                                onclick="document.getElementById('file-input').click()">
+                        <div class="field">
+                            <label id="contribute-screenshot-label">Upload screenshot speedtest</label>
+                            <div class="dropzone" role="button" tabindex="0" aria-label="Unggah screenshot speedtest, klik untuk pilih file"
+                                onclick="document.getElementById('file-input').click()"
+                                onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); document.getElementById('file-input').click(); }">
                                 <span id="upload-status" aria-label="Status upload: klik untuk memilih screenshot">Opsional, tapi sangat membantu reviewer</span>
                                 <input type="file" id="file-input" style="display:none;" aria-label="Input file screenshot speedtest" accept="image/*"
                                     onchange="handleFileUpload(this)">
                             </div>
                         </div>
 
-                        <div style="margin-bottom: 20px;">
-                            <label id="contribute-plugs-label" style="display:block; font-weight:700; margin-bottom:8px;">Ketersediaan colokan</label>
-                            <select class="search-input" style="width:100%;" id="contribute-plugs" aria-label="Pilih ketersediaan colokan">
+                        <div class="field">
+                            <label id="contribute-plugs-label" for="contribute-plugs">Ketersediaan colokan</label>
+                            <select class="search-input" id="contribute-plugs" aria-label="Pilih ketersediaan colokan">
                                 <option value="">Pilih status colokan</option>
                                 <option value="Plenty at most tables">Melimpah di banyak meja</option>
                                 <option value="Reliable on some seats">Ada, tapi pilih tempat</option>
@@ -268,9 +287,9 @@
                             </select>
                         </div>
 
-                        <div style="margin-bottom: 20px;">
-                            <label id="contribute-noise-label" style="display:block; font-weight:700; margin-bottom:8px;">Tingkat noise</label>
-                            <select class="search-input" style="width:100%;" id="contribute-noise" aria-label="Pilih tingkat kebisingan">
+                        <div class="field">
+                            <label id="contribute-noise-label" for="contribute-noise">Tingkat noise</label>
+                            <select class="search-input" id="contribute-noise" aria-label="Pilih tingkat kebisingan">
                                 <option value="">Pilih tingkat noise</option>
                                 <option value="Quiet">Tenang banget</option>
                                 <option value="Chill">Ada ambience, masih enak kerja</option>
@@ -279,125 +298,71 @@
                             </select>
                         </div>
 
-                        <div style="margin-bottom: 20px;">
-                            <label id="contribute-notes-label" style="display:block; font-weight:700; margin-bottom:8px;">Catatan reviewer</label>
-                            <textarea class="search-input" id="contribute-notes" style="width:100%; min-height:100px; padding:12px;" maxlength="500" placeholder="Contoh: lantai 2 tenang, colokan aman dekat jendela."></textarea>
+                        <div class="field">
+                            <label id="contribute-notes-label" for="contribute-notes">Catatan reviewer</label>
+                            <textarea class="search-input" id="contribute-notes" maxlength="500" placeholder="Contoh: lantai 2 tenang, colokan aman dekat jendela."></textarea>
                         </div>
 
-                        <button type="submit" id="contribute-submit-btn" class="btn btn-yellow" style="width: 100%;" aria-label="Kirim laporan">Kirim laporan</button>
-                        <p id="submit-status"
-                            style="display:none; color:var(--mother-teal); font-weight:700; margin-top:10px; text-align:center;">
-                        </p>
+                        <button type="submit" id="contribute-submit-btn" class="btn btn-primary btn--block" aria-label="Kirim laporan">Kirim laporan</button>
+                        <p id="submit-status" class="submit-status" style="display:none;"></p>
                     </form>
                 </div>
             </div>
 
-            <!-- View E: Profile (Placeholder) -->
             <div id="profile-view" style="display: none;">
-                <button class="btn" id="profile-back-btn" style="margin-bottom: 20px;" onclick="showRadar()" aria-label="Kembali ke radar">← Kembali</button>
+                <button class="btn" id="profile-back-btn" onclick="showRadar()" aria-label="Kembali ke radar">← Kembali</button>
                 <h1 id="profile-title">Profil kamu</h1>
-                <div class="card" style="text-align: center; padding: 40px 20px;">
-                    <div
-                        style="width: 80px; height: 80px; background: var(--mother-blue); border: 2px solid var(--charcoal); margin: 0 auto 20px; border-radius: 4px;">
-                    </div>
-                    <h2 style="margin-bottom: 5px;">Malka Dev</h2>
-                    <p style="font-size: 12px; color: #666; margin-bottom: 20px;">Digital nomad | Jakarta</p>
-
-                    <div
-                        style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-top: 2px solid var(--charcoal); padding-top: 20px;">
+                <div class="card profile-card">
+                    <h2>Kontributor</h2>
+                    <p class="best-match-copy">Ringkasan ini dihitung dari data di perangkat ini.</p>
+                    <div class="profile-stats">
                         <div>
-                            <div style="font-size: 20px; font-weight: 700;" id="profile-approved-count">0</div>
-                            <div style="font-size: 10px; text-transform: uppercase;">Laporan</div>
+                            <div class="profile-stats__n" id="profile-approved-count">0</div>
+                            <div class="profile-stats__l">Laporan</div>
                         </div>
                         <div>
-                            <div style="font-size: 20px; font-weight: 700;" id="profile-queue-count">0</div>
-                            <div style="font-size: 10px; text-transform: uppercase;">Pending</div>
+                            <div class="profile-stats__n" id="profile-queue-count">0</div>
+                            <div class="profile-stats__l">Pending</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="card">
-                    <h2 id="profile-achievements-label" style="font-size: 14px; margin-bottom: 15px;">Pencapaian</h2>
-                    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-                        <div class="achievement-icon" title="🚀 Early Adopter — UNLOCKED! Kamu salah satu pioneer co.lok.kan. Respect." tabindex="0" aria-label="Achievement: Early Adopter — unlocked">🚀</div>
-                        <div class="achievement-icon" title="⚡ Speed Demon — UNLOCKED! Udah verifikasi 10+ spot WiFi kenceng. Ngebut terus!" tabindex="0" aria-label="Achievement: Speed Demon — unlocked">⚡</div>
-                        <div class="achievement-icon" title="🌙 Night Owl — LOCKED. Laporkan satu spot setelah jam 22:00 untuk unlock." style="opacity: 0.3;" tabindex="0" aria-label="Achievement: Night Owl — locked, report a spot after 10PM to unlock">🌙</div>
-                        <div class="achievement-icon" title="🔌 Connector — LOCKED. Verifikasi 50 colokan untuk unlock. Kamu baru mulai!" style="opacity: 0.3;" tabindex="0" aria-label="Achievement: Connector — locked, verify 50 power outlets to unlock">🔌</div>
+                    <h2 id="profile-achievements-label">Pencapaian</h2>
+                    <div class="achievements">
+                        <div class="achievement-icon is-on" title="Early Adopter — UNLOCKED! Kamu salah satu pioneer co.lok.kan. Respect." tabindex="0" aria-label="Achievement: Early Adopter — unlocked">EA</div>
+                        <div class="achievement-icon is-on" title="Speed Demon — UNLOCKED! Udah verifikasi 10+ spot WiFi kenceng. Ngebut terus!" tabindex="0" aria-label="Achievement: Speed Demon — unlocked">SD</div>
+                        <div class="achievement-icon" title="Night Owl — LOCKED. Laporkan satu spot setelah jam 22:00 untuk unlock." tabindex="0" aria-label="Achievement: Night Owl — locked, report a spot after 10PM to unlock">NO</div>
+                        <div class="achievement-icon" title="Connector — LOCKED. Verifikasi 50 colokan untuk unlock. Kamu baru mulai!" tabindex="0" aria-label="Achievement: Connector — locked, verify 50 power outlets to unlock">CN</div>
                     </div>
                 </div>
 
                 <div class="card">
-                    <h2 id="profile-activity-label" style="font-size: 14px;">Aktivitas terbaru</h2>
-                    <div style="font-size: 12px;" id="profile-activity">• Belum ada aktivitas live yang ditarik dari backend.</div>
+                    <h2 id="profile-activity-label">Aktivitas terbaru</h2>
+                    <div class="best-match-copy" id="profile-activity">• Belum ada aktivitas live yang ditarik dari backend.</div>
                 </div>
 
                 <div class="card">
-                    <div style="display:flex; justify-content:space-between; gap:12px; align-items:center;">
+                    <div class="admin-head">
                         <div>
-                            <h2 id="admin-mode-title" style="font-size: 14px; margin-bottom:4px;">Mode reviewer</h2>
-                            <p style="font-size:12px; color: rgba(56,56,56,0.72);">Masuk pakai admin token untuk approve atau reject laporan.</p>
+                            <h2 id="admin-mode-title">Mode reviewer</h2>
+                            <p class="best-match-copy">Masuk pakai admin token untuk approve atau reject laporan.</p>
                         </div>
                         <button class="btn btn-primary" id="admin-open-btn" type="button" onclick="openAdminMode()">Buka review</button>
                     </div>
-                    <p id="admin-status" style="display:none; margin-top:12px; font-size:12px; font-weight:700;"></p>
+                    <p id="admin-status" class="admin-status" style="display:none;"></p>
                     <div id="admin-queue" class="admin-queue" aria-label="Antrean review admin"></div>
                 </div>
             </div>
 
         </main>
 
-        <!-- View B: Filter Modal Overlay -->
-        <div id="filter-modal" class="modal-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="filter-title">
-            <div class="modal">
-                <h2 id="filter-title">Filter</h2>
-                <div style="margin-bottom: 20px;">
-                    <label class="filter-option"><input type="checkbox" id="filter-wifi"> WiFi cepat saja (&gt;50 Mbps)</label>
-                    <label class="filter-option"><input type="checkbox" id="filter-plugs"> Colokan melimpah saja</label>
-                    <label class="filter-option"><input type="checkbox" id="filter-noise"> Zona tenang</label>
-                </div>
-
-                <label style="display:block; font-weight:700; margin-bottom:8px;">Wilayah</label>
-                <select class="search-input" style="width: 100%; margin-bottom: 30px;" aria-label="Pilih wilayah Jakarta">
-                    <option>Jakarta Selatan</option>
-                    <option>Jakarta Pusat</option>
-                    <option>Jakarta Utara</option>
-                    <option>Jakarta Barat</option>
-                </select>
-
-                <div style="display: flex; gap: 10px;">
-                    <button class="btn" style="flex:1;" onclick="toggleModal('filter-modal', false)" aria-label="Batal, tutup filter">Batal</button>
-                    <button class="btn btn-primary" style="flex:1;" onclick="applyFilters()" aria-label="Terapkan filter">Terapkan</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Bottom Navigation -->
         <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
             <button class="nav-item" type="button" onclick="showRadar()" aria-label="Radar — lihat peta dan daftar kafe">Radar</button>
             <button class="nav-item" type="button" onclick="showContribute()" aria-label="Kontribusi — laporkan kecepatan WiFi">Kontribusi</button>
             <button class="nav-item" type="button" onclick="showProfile()" aria-label="Profil — lihat profil dan pencapaian kamu">Profil</button>
         </nav>
     </div>
-
-    <style>
-        .tab-btn {
-            flex: 1;
-            padding: 12px;
-            background: none;
-            border: none;
-            font-weight: 700;
-            text-transform: uppercase;
-            cursor: pointer;
-            color: #5c5c5c;
-        }
-
-        .tab-btn.active,
-        .tab-btn[aria-selected="true"] {
-            color: var(--charcoal);
-            border-bottom: 4px solid var(--charcoal);
-            margin-bottom: -2px;
-        }
-    </style>
 
     <script src="shared/seed-cafes.js"></script>
     <script src="src/app.js"></script>
