@@ -22,9 +22,7 @@
     <meta name="twitter:description" content="Cek WiFi speed, ketersediaan colokan, dan noise level sebelum datang ke kafe atau coworking space di Jakarta.">
     <meta name="twitter:image" content="https://colokkan.netlify.app/icon-512.png">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Space+Mono:wght@400;700&display=swap">
+    <link rel="preload" href="fonts/familjen-grotesk-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="src/styles/global.css">
     <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -40,10 +38,11 @@
             <div class="rail__inner">
             <div class="brand-bar">
                 <svg width="32" height="32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-                    <rect x="35" y="10" width="8" height="20" fill="var(--yellow)" />
-                    <rect x="57" y="10" width="8" height="20" fill="var(--yellow)" />
-                    <path d="M75 40 C 75 25, 25 25, 25 55 C 25 85, 75 85, 75 70" stroke="#FFFFFF" stroke-width="12" fill="none" stroke-linecap="round" />
-                    <circle cx="50" cy="55" r="6" fill="var(--yellow)" />
+                    <circle cx="50" cy="50" r="44" fill="var(--yellow)" />
+                    <rect x="44" y="6" width="12" height="10" fill="var(--ink)" />
+                    <rect x="44" y="84" width="12" height="10" fill="var(--ink)" />
+                    <circle cx="30" cy="50" r="9.5" fill="var(--ink)" />
+                    <circle cx="70" cy="50" r="9.5" fill="var(--ink)" />
                 </svg>
                 <span class="brand-bar__name">co.lok.kan</span>
                 <div class="lang-toggle" role="group" aria-label="Language switcher">

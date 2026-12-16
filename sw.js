@@ -1,5 +1,5 @@
 /* sw.js */
-const CACHE_NAME = 'colokkan-cache-v7';
+const CACHE_NAME = 'colokkan-cache-v8';
 const urlsToCache = [
     '/',
     '/index.html',
@@ -10,7 +10,10 @@ const urlsToCache = [
     '/favicon.ico',
     '/icon.svg',
     '/icon-192.png',
-    '/icon-512.png'
+    '/icon-512.png',
+    '/fonts/familjen-grotesk-latin-wght.woff2',
+    '/fonts/space-mono-latin-400.woff2',
+    '/fonts/space-mono-latin-700.woff2'
 ];
 
 self.addEventListener('install', event => {
