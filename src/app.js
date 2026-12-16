@@ -8,8 +8,9 @@ const TRANSLATIONS = {
         description: 'co.lok.kan — temukan coworking space, kafe, dan workspace terbaik di Jakarta. Cek WiFi speed, ketersediaan colokan, dan noise level sebelum datang.',
         searchPlaceholder: 'Cari area atau nama kafe...',
         filter: 'Filter',
-        breakerLabel: 'colokan tercatat di Jakarta',
-        breakerNote: 'Perkiraan dari catatan colokan {spots} spot yang lolos filter · {verified} punya laporan approved. Bukan sensor langsung.',
+        breakerLabel: 'colokan di {spots} spot',
+        breakerNote: 'Perkiraan dari catatan colokan tiap spot yang lolos filter · {verified} punya laporan yang disetujui. Bukan sensor langsung.',
+        breakerNoteSeed: 'Perkiraan dari catatan awal tiap spot yang lolos filter. Belum ada laporan komunitas yang disetujui. Bukan sensor langsung.',
         resetFilters: 'Hapus filter dan pencarian',
         breakerEmpty: 'Tidak ada spot yang lolos filter.',
         breakerScale: '1 kotak = {n} colokan · terang = lolos filter',
@@ -24,9 +25,9 @@ const TRANSLATIONS = {
         modeVibe: 'Ngopi santai',
         modeAll: 'Semua',
         bestMatchLabel: 'Pilihan terbaik sekarang',
-        goNowLabel: 'Go now',
+        goNowLabel: 'Berangkat sekarang',
         goNowTitle: 'Mencari spot terbaik buat sekarang...',
-        goNowMeta: 'Forecast, confidence, dan mode kerja akan dipadukan di sini.',
+        goNowMeta: 'Ramalan jam ramai, tingkat yakin, dan mode kerja dipadukan di sini.',
         goNowCopy: 'Nyalakan lokasi supaya ranking ini bisa mempertimbangkan jarak tempuh juga.',
         goNowScore: 'Skor berangkat',
         goNowOpen: 'Lihat spot',
@@ -34,14 +35,14 @@ const TRANSLATIONS = {
         goNowNoResult: 'Belum ada spot yang layak buat sekarang',
         goNowNoResultMeta: 'Coba ganti mode atau longgarkan filter.',
         goNowDistanceKm: '{distance} km',
-        goNowEta: '{minutes} min jalan',
+        goNowEta: '{minutes} menit jalan',
         goNowTravelUnknown: 'jarak belum dihitung',
         goNowUseLocationBusy: 'Mengambil lokasi...',
-        goNowUseLocationDenied: 'Lokasi ditolak. Ranking balik ke mode + forecast saja.',
-        goNowUseLocationReady: 'Lokasi aktif. Go Now sekarang mempertimbangkan jarak.',
+        goNowUseLocationDenied: 'Lokasi ditolak. Urutan kembali memakai mode kerja dan ramalan saja.',
+        goNowUseLocationReady: 'Lokasi aktif. Pilihan berangkat sekarang ikut menghitung jarak.',
         openRecommendation: 'Buka rekomendasi',
         matchScore: 'Skor kecocokan',
-        mapEyebrow: 'Map mode',
+        mapEyebrow: 'Mode peta',
         mapTitle: 'Google Maps aktif hanya kalau browser key sudah direstrict',
         mapFallback: 'Kalau key belum dikonfigurasi, app otomatis jatuh balik ke radar lokal tanpa third-party map.',
         mapEnabled: 'Google Maps hidup dengan browser key yang harus direstrict per domain. Semua data spot tetap datang dari app, bukan dari Places API client.',
@@ -57,20 +58,22 @@ const TRANSLATIONS = {
         detailOpenMaps: 'Buka di Maps',
         detailVibe: 'Vibe interior',
         detailVerification: 'Verifikasi komunitas',
-        detailForecast: 'Forecast kerja',
-        forecastBestLabel: 'Best time',
-        forecastAvoidLabel: 'Risky time',
-        forecastNowLabel: 'Right now',
+        detailForecast: 'Ramalan kerja',
+        forecastBestLabel: 'Jam terbaik',
+        forecastAvoidLabel: 'Jam rawan',
+        forecastNowLabel: 'Sekarang',
         forecastNeedsData: 'Belum cukup data',
-        forecastSeedOnly: 'Seed only',
+        forecastSeedOnly: 'Baru data awal',
         forecastGood: 'Aman buat kerja',
-        forecastMixed: 'Masih oke, tapi mixed',
+        forecastMixed: 'Masih oke, tapi naik turun',
         forecastRisky: 'Rawan ganggu fokus',
-        forecastCopy: 'Forecast akan makin tajam setelah laporan approved menyebar di jam yang berbeda.',
-        forecastReportsTail: '{count} laporan approved.',
-        freshness: 'Freshness',
-        confidence: 'Confidence',
-        approvedReports: 'Approved reports',
+        forecastCopy: 'Ramalan makin tajam setelah laporan yang disetujui tersebar di jam yang berbeda.',
+        forecastReportsTail: '{count} laporan disetujui.',
+        freshness: 'Kesegaran data',
+        confidence: 'Tingkat yakin',
+        confidencePending: 'Belum ada',
+        forecastBits: 'ramalan {score}/100',
+        approvedReports: 'Laporan disetujui',
         noApprovedReports: '• Belum ada laporan yang lolos review.',
         contributeTitle: 'Tambah laporan',
         contributeCafe: 'Pilih spot',
@@ -79,7 +82,9 @@ const TRANSLATIONS = {
         contributeObservedAt: 'Waktu kondisi ini kamu lihat',
         contributeScreenshot: 'Upload screenshot speedtest',
         contributePlugs: 'Ketersediaan colokan',
-        contributeNoise: 'Tingkat noise',
+        contributeNoise: 'Tingkat kebisingan',
+        listHeadNoise: 'Bising · 5 ramai',
+        detailNoiseLabel: 'Kebisingan',
         contributeNotes: 'Catatan reviewer',
         contributeSubmit: 'Kirim laporan',
         profileBack: '← Kembali',
@@ -92,34 +97,35 @@ const TRANSLATIONS = {
         emptyList: 'Tidak ada spot yang cocok. Coba longgarkan filter atau ganti mode kerja.',
         emptyRadar: 'Belum ada titik yang lolos filter untuk dirender di radar.',
         emptyArea: 'Belum ada kawasan yang lolos filter sekarang.',
-        noLiveVerification: 'Belum ada verifikasi live',
+        noLiveVerification: 'Belum diverifikasi langsung',
         verifiedToday: 'Diverifikasi hari ini',
         verifiedYesterday: 'Diverifikasi kemarin',
         verifiedDaysAgo: 'Diverifikasi {days} hari lalu',
-        staleDaysAgo: 'Stale ringan, {days} hari lalu',
-        recheckDaysAgo: 'Butuh recheck, {days} hari lalu',
+        staleDaysAgo: 'Agak lama, {days} hari lalu',
+        recheckDaysAgo: 'Perlu dicek ulang, {days} hari lalu',
         noFitSpot: 'Belum ada spot yang cocok',
-        fitMeta: '{neighborhood} · skor kerja {score}/100 · {reports} laporan approved',
-        confidenceBits: 'confidence {score}/100',
-        reportsApproved: '{count} laporan approved',
-        avgConfidence: 'confidence rata-rata {score}/100',
-        topScore: 'Top {score}',
+        fitMeta: '{neighborhood} · skor kerja {score}/100 · {reports} laporan disetujui',
+        fitMetaSeed: '{neighborhood} · skor kerja {score}/100',
+        confidenceBits: 'tingkat yakin {score}/100',
+        reportsApproved: '{count} laporan disetujui',
+        avgConfidence: 'tingkat yakin rata-rata {score}/100',
+        topScore: 'Teratas {score}',
         lookTopSpot: 'Lihat spot terbaik',
-        bestMatchLegend: 'best match',
+        bestMatchLegend: 'pilihan terbaik',
         otherSpotsLegend: 'spot lain',
-        markerSizeLegend: 'ukuran titik = confidence',
+        markerSizeLegend: 'ukuran titik = tingkat yakin',
         west: 'BARAT',
         east: 'TIMUR',
         north: 'UTARA',
         south: 'SELATAN',
-        slot_weekday_morning: 'weekday pagi',
-        slot_weekday_lunch: 'weekday siang',
-        slot_weekday_afternoon: 'weekday sore',
-        slot_weekday_evening: 'weekday malam',
-        slot_weekend_morning: 'weekend pagi',
-        slot_weekend_lunch: 'weekend siang',
-        slot_weekend_afternoon: 'weekend sore',
-        slot_weekend_evening: 'weekend malam',
+        slot_weekday_morning: 'hari kerja pagi',
+        slot_weekday_lunch: 'hari kerja siang',
+        slot_weekday_afternoon: 'hari kerja sore',
+        slot_weekday_evening: 'hari kerja malam',
+        slot_weekend_morning: 'akhir pekan pagi',
+        slot_weekend_lunch: 'akhir pekan siang',
+        slot_weekend_afternoon: 'akhir pekan sore',
+        slot_weekend_evening: 'akhir pekan malam',
         listAria: 'Daftar spot kerja',
         areaAria: 'Ringkasan kawasan',
         chooseCafeFirst: 'Pilih spot dulu. Kalau enggak, reviewer bingung mau nilai yang mana.',
@@ -130,6 +136,7 @@ const TRANSLATIONS = {
         uploadFailed: 'Upload gagal dibaca. Coba pilih file lain.',
         noBackendActivity: '• Belum ada aktivitas live yang ditarik dari backend.',
         topSpotActivity: '• Spot paling meyakinkan sekarang: {name} ({score}/100).',
+        topSpotActivitySeed: '• Pilihan teratas sekarang: {name}. Belum ada laporan yang disetujui untuk spot ini.',
         adminNeedLogin: 'Reviewer belum login. Buka review lalu masukkan admin token.',
         adminEmptyQueue: 'Antrean bersih. Belum ada laporan pending sekarang.',
         adminNeedBackend: 'Reviewer mode butuh `netlify dev` atau deploy Netlify aktif.',
@@ -142,17 +149,18 @@ const TRANSLATIONS = {
         rejecting: 'Reject laporan...',
         approvedDone: 'Laporan berhasil di-approve.',
         rejectedDone: 'Laporan berhasil di-reject.',
-        seedMessage1: '• {count} laporan approved, terakhir {freshness}.',
-        seedMessage2: '• Confidence {score}/100. Kalau mulai stale, spot ini otomatis turun ranking.',
-        needFirstReport: '• Masih pakai seed awal. Spot ini butuh laporan pertama biar rankingnya makin bisa dipercaya.'
+        seedMessage1: '• {count} laporan disetujui, terakhir {freshness}.',
+        seedMessage2: '• Tingkat yakin {score}/100. Kalau datanya mulai lama, spot ini otomatis turun peringkat.',
+        needFirstReport: '• Masih pakai data awal. Spot ini butuh laporan pertama supaya peringkatnya makin bisa dipercaya.'
     },
     en: {
         title: 'co.lok.kan | Find The Best Workspace In Jakarta',
         description: 'co.lok.kan helps you find the best coworking spaces and cafes in Jakarta. Check WiFi speed, power outlets, and noise level before you go.',
         searchPlaceholder: 'Search by area or cafe name...',
         filter: 'Filter',
-        breakerLabel: 'outlets logged across Jakarta',
-        breakerNote: 'Estimated from the outlet notes of {spots} spots passing the filters · {verified} have approved reports. Not a live sensor.',
+        breakerLabel: 'outlets across {spots} spots',
+        breakerNote: 'Estimated from the outlet notes of each spot passing the filters · {verified} have approved reports. Not a live sensor.',
+        breakerNoteSeed: 'Estimated from the starting notes of each spot passing the filters. No community reports approved yet. Not a live sensor.',
         resetFilters: 'Clear filters and search',
         breakerEmpty: 'No spot passes the filters.',
         breakerScale: '1 block = {n} outlets · lit = passes filters',
@@ -213,6 +221,8 @@ const TRANSLATIONS = {
         forecastReportsTail: '{count} approved reports.',
         freshness: 'Freshness',
         confidence: 'Confidence',
+        confidencePending: 'Not yet',
+        forecastBits: 'forecast {score}/100',
         approvedReports: 'Approved reports',
         noApprovedReports: '• No approved reports yet.',
         contributeTitle: 'Submit a report',
@@ -223,6 +233,8 @@ const TRANSLATIONS = {
         contributeScreenshot: 'Upload speedtest screenshot',
         contributePlugs: 'Outlet availability',
         contributeNoise: 'Noise level',
+        listHeadNoise: 'Noise · 5 loud',
+        detailNoiseLabel: 'Noise',
         contributeNotes: 'Reviewer notes',
         contributeSubmit: 'Submit report',
         profileBack: '← Back',
@@ -243,6 +255,7 @@ const TRANSLATIONS = {
         recheckDaysAgo: 'Needs recheck, {days} days ago',
         noFitSpot: 'No matching spot yet',
         fitMeta: '{neighborhood} · work score {score}/100 · {reports} approved reports',
+        fitMetaSeed: '{neighborhood} · work score {score}/100',
         confidenceBits: 'confidence {score}/100',
         reportsApproved: '{count} approved reports',
         avgConfidence: 'avg confidence {score}/100',
@@ -272,6 +285,7 @@ const TRANSLATIONS = {
         uploadReady: 'Screenshot ready: {name}',
         uploadFailed: 'The upload could not be read. Try another file.',
         noBackendActivity: '• No live backend activity loaded yet.',
+        topSpotActivitySeed: '• Top pick right now: {name}. No approved reports for this spot yet.',
         topSpotActivity: '• Most trustworthy spot right now: {name} ({score}/100).',
         adminNeedLogin: 'Reviewer is not signed in yet. Open review and enter the admin token.',
         adminEmptyQueue: 'Queue is clean. No pending reports right now.',
@@ -331,6 +345,56 @@ const seedCafes = (window.SEED_CAFES || []).map((cafe) => ({
 let Cafes = [...seedCafes];
 let currentTab = 'list';
 let currentMode = 'focus';
+const PLUGS_ID = {
+    'very reliable': 'Sangat bisa diandalkan',
+    'spaced out': 'Berjauhan',
+    'plentiful': 'Melimpah',
+    'reliable at benches': 'Andal di bangku panjang',
+    'good at communal table': 'Banyak di meja bersama',
+    'available indoors': 'Ada di dalam ruangan',
+    'co-working standard': 'Standar co-working',
+    'excellent': 'Sangat banyak',
+    'good at long table': 'Banyak di meja panjang',
+    'limited near walls': 'Terbatas, dekat dinding',
+    'mixed availability': 'Kadang ada, kadang tidak',
+    'plenty at most tables': 'Ada di hampir tiap meja'
+};
+const NOISE_ID = {
+    'bustling': 'Ramai sekali',
+    'chic/paced': 'Rapi, tempo pelan',
+    'chill': 'Santai',
+    'lively but large': 'Hidup tapi luas',
+    'lively': 'Hidup',
+    'mall buzz': 'Riuh mal',
+    'moderate buzz': 'Agak riuh',
+    'peaceful': 'Damai',
+    'productive buzz': 'Riuh produktif',
+    'quiet': 'Tenang',
+    'quiet/chill': 'Tenang, santai',
+    'vibrant': 'Meriah'
+};
+
+function displayPlugs(cafe) {
+    const raw = cafe.plugs || '';
+    if (currentLanguage !== 'id') return raw;
+    return PLUGS_ID[raw.trim().toLowerCase()] || raw;
+}
+
+function displayNoise(cafe) {
+    const raw = cafe.noise || '';
+    if (currentLanguage !== 'id') return raw;
+    return NOISE_ID[raw.trim().toLowerCase()] || raw;
+}
+
+function hasConfidence(cafe) {
+    return (Number(cafe?.reportCount) || 0) > 0;
+}
+
+function hasForecast(cafe) {
+    const slots = cafe?.forecastSummary?.slots;
+    return Array.isArray(slots) && slots.length > 0;
+}
+
 let bestMatchCafe = null;
 let searchQuery = '';
 let selectedScreenshotDataUrl = '';
@@ -409,6 +473,11 @@ function applyLanguageToShell() {
         ['forecast-best-label', t('forecastBestLabel')],
         ['forecast-avoid-label', t('forecastAvoidLabel')],
         ['forecast-now-label', t('forecastNowLabel')],
+        ['detail-freshness-label', t('freshness')],
+        ['detail-noise-label', t('detailNoiseLabel')],
+        ['list-head-noise', t('listHeadNoise')],
+        ['detail-confidence-label', t('confidence')],
+        ['detail-reports-label', t('approvedReports')],
         ['contribute-title', t('contributeTitle')],
         ['contribute-cafe-label', t('contributeCafe')],
         ['contribute-reporter-label', t('contributeReporter')],
@@ -538,7 +607,9 @@ function renderGoNowCard() {
     if (!nameNode || !metaNode || !copyNode || !scoreNode || !actionNode || !locationNode) return;
 
     const candidates = getGoNowCandidates();
-    goNowCafe = candidates[0] || null;
+    goNowCafe = candidates.find((cafe) => !bestMatchCafe || cafe.id !== bestMatchCafe.id) || null;
+    const panelNode = nameNode.closest('.panel');
+    if (panelNode) panelNode.hidden = !goNowCafe && candidates.length > 0;
 
     locationNode.textContent = t('goNowUseLocation');
 
@@ -557,7 +628,10 @@ function renderGoNowCard() {
 
     nameNode.textContent = goNowCafe.name;
     metaNode.textContent = `${getModeLabel(currentMode)} · ${travelText}`;
-    copyNode.textContent = `${goNowCafe.freshnessLabel} · confidence ${goNowCafe.confidenceScore || 0}/100 · forecast ${getForecastBoost(goNowCafe)}/100.`;
+    const copyBits = [goNowCafe.freshnessLabel];
+    if (hasConfidence(goNowCafe)) copyBits.push(t('confidenceBits', { score: goNowCafe.confidenceScore || 0 }));
+    if (hasForecast(goNowCafe)) copyBits.push(t('forecastBits', { score: getForecastBoost(goNowCafe) }));
+    copyNode.textContent = `${copyBits.join(' · ')}.`;
     scoreNode.textContent = String(goNowCafe.goNowScore);
     actionNode.disabled = false;
 }
@@ -921,14 +995,12 @@ function updateBestMatchCard(cafes = getFilteredCafes()) {
     }
 
     const modeLabel = getModeLabel(currentMode);
-    const reasonBits = [
-        `${bestMatchCafe.wifi || '--'} Mbps`,
-        `confidence ${bestMatchCafe.confidenceScore || 0}/100`,
-        bestMatchCafe.freshnessLabel
-    ];
+    const reasonBits = [`${bestMatchCafe.wifi || '--'} Mbps`];
+    if (hasConfidence(bestMatchCafe)) reasonBits.push(t('confidenceBits', { score: bestMatchCafe.confidenceScore || 0 }));
+    reasonBits.push(bestMatchCafe.freshnessLabel);
 
     nameNode.textContent = bestMatchCafe.name;
-    metaNode.textContent = t('fitMeta', {
+    metaNode.textContent = t(hasConfidence(bestMatchCafe) ? 'fitMeta' : 'fitMetaSeed', {
         neighborhood: bestMatchCafe.neighborhood,
         score: bestMatchCafe.fitScore,
         reports: bestMatchCafe.reportCount || 0
@@ -997,10 +1069,12 @@ function renderBreaker(cafes) {
     if (scaleNode) scaleNode.textContent = t('breakerScale', { n: perSlot });
 
     countNode.textContent = String(lit);
-    labelNode.textContent = t('breakerLabel');
-    noteNode.textContent = cafes.length
-        ? t('breakerNote', { spots: cafes.length, verified })
-        : t('breakerEmpty');
+    labelNode.textContent = t('breakerLabel', { spots: cafes.length });
+    if (!cafes.length) {
+        noteNode.textContent = t('breakerEmpty');
+    } else {
+        noteNode.textContent = verified ? t('breakerNote', { verified }) : t('breakerNoteSeed');
+    }
     busNode.innerHTML = socketsHtml(filled, Math.ceil(total / perSlot));
 }
 
@@ -1040,11 +1114,12 @@ function renderMapRadar() {
     const latRange = Math.max(0.0001, maxLat - minLat);
     const lngRange = Math.max(0.0001, maxLng - minLng);
     const featuredIds = new Set(cafes.slice(0, 4).map((cafe) => cafe.id));
+    const anyConfidence = cafes.some(hasConfidence);
 
     const dots = cafes.map((cafe) => {
         const x = padding + (((Number(cafe.lng) - minLng) / lngRange) * (width - (padding * 2)));
         const y = height - padding - (((Number(cafe.lat) - minLat) / latRange) * (height - (padding * 2)));
-        const radius = 6 + Math.round((Number(cafe.confidenceScore || 0) / 100) * 8);
+        const radius = anyConfidence ? 6 + Math.round((Number(cafe.confidenceScore || 0) / 100) * 8) : 8;
         const fill = cafe.id === bestMatchCafe?.id ? '#FAD80D' : '#FFFFFF';
         const safeName = escapeHtml(cafe.name);
         const label = featuredIds.has(cafe.id)
@@ -1053,7 +1128,7 @@ function renderMapRadar() {
         return `
             <g tabindex="0" role="button" aria-label="Buka detail ${safeName}" onclick="showDetail('${escapeHtml(cafe.id)}')">
                 <rect x="${x - radius}" y="${y - radius}" width="${radius * 2}" height="${radius * 2}" fill="${fill}" stroke="#111111" stroke-width="1.5"></rect>
-                <title>${safeName} | ${escapeHtml(cafe.neighborhood)} | ${escapeHtml(cafe.wifi || '--')} Mbps | confidence ${cafe.confidenceScore || 0}/100</title>
+                <title>${safeName} | ${escapeHtml(cafe.neighborhood)} | ${escapeHtml(cafe.wifi || '--')} Mbps${hasConfidence(cafe) ? ` | ${t('confidenceBits', { score: cafe.confidenceScore || 0 })}` : ''}</title>
                 ${label}
             </g>
         `;
@@ -1073,7 +1148,7 @@ function renderMapRadar() {
         <div class="map-radar__legend">
             <span><i class="is-best"></i> ${t('bestMatchLegend')}</span>
             <span><i></i> ${t('otherSpotsLegend')}</span>
-            <span>${t('markerSizeLegend')}</span>
+            ${anyConfidence ? `<span>${t('markerSizeLegend')}</span>` : ''}
         </div>
     `;
 }
@@ -1094,7 +1169,7 @@ function renderAreaGrid() {
             const sorted = cafes.slice().sort((a, b) => b.score - a.score);
             const topCafe = sorted[0];
             const avgConfidence = Math.round(sorted.reduce((sum, item) => sum + (item.confidenceScore || 0), 0) / sorted.length);
-            return { name, total: sorted.length, topCafe, avgConfidence };
+            return { name, total: sorted.length, topCafe, avgConfidence, rated: sorted.some(hasConfidence) };
         })
         .sort((a, b) => b.topCafe.score - a.topCafe.score);
 
@@ -1108,7 +1183,7 @@ function renderAreaGrid() {
             <div class="area-card__head">
                 <div>
                     <h2>${escapeHtml(area.name)}</h2>
-                    <p class="area-card__meta">${area.total} spot · ${t('avgConfidence', { score: area.avgConfidence })}</p>
+                    <p class="area-card__meta">${area.total} spot${area.rated ? ` · ${t('avgConfidence', { score: area.avgConfidence })}` : ''}</p>
                 </div>
                 <span class="badge">${t('topScore', { score: area.topCafe.score })}</span>
             </div>
@@ -1144,8 +1219,8 @@ function renderList() {
             <div class="list-item__name">
                 <h2>${escapeHtml(cafe.name)}</h2>
                 <p class="list-item-location">${escapeHtml(cafe.neighborhood)}</p>
-                <p class="list-item-meta">${escapeHtml(cafe.plugs)} · ${escapeHtml(cafe.noise)}</p>
-                <span class="trust-badge">${cafe.confidenceScore || 0}/100 · ${escapeHtml(cafe.freshnessLabel)}</span>
+                <p class="list-item-meta">${escapeHtml(displayPlugs(cafe))} · ${escapeHtml(displayNoise(cafe))}</p>
+                <span class="trust-badge">${hasConfidence(cafe) ? `${cafe.confidenceScore || 0}/100 · ` : ''}${escapeHtml(cafe.freshnessLabel)}</span>
             </div>
             <div class="cell cell--socks">
                 ${socketsHtml(socketCount(cafe), 5, Math.min(index, 8))}
@@ -1332,8 +1407,8 @@ function showDetail(cafeId) {
 
     document.getElementById('detail-name').textContent = cafe.name;
     document.getElementById('detail-wifi').textContent = String(cafe.wifi || '--');
-    document.getElementById('detail-plugs').textContent = cafe.plugs || '--';
-    document.getElementById('detail-noise').textContent = cafe.noise || '--';
+    document.getElementById('detail-plugs').textContent = displayPlugs(cafe) || '--';
+    document.getElementById('detail-noise').textContent = displayNoise(cafe) || '--';
     document.getElementById('detail-address').textContent = cafe.address || cafe.neighborhood || 'Alamat belum tersedia';
     document.getElementById('detail-hours').textContent = t('detailHours');
     document.getElementById('detail-aesthetic').textContent = cafe.rating ? `${Number(cafe.rating).toFixed(1)} / 5` : '--';
@@ -1342,7 +1417,7 @@ function showDetail(cafeId) {
     document.getElementById('detail-noise-viz').innerHTML = barsHtml('eq', noiseSteps(cafe), 5);
     document.getElementById('detail-map-link').href = buildMapsSearchUrl(cafe);
     document.getElementById('detail-freshness').textContent = getFreshnessLabel(cafe);
-    document.getElementById('detail-confidence').textContent = `${cafe.confidenceScore || 0}/100`;
+    document.getElementById('detail-confidence').textContent = hasConfidence(cafe) ? `${cafe.confidenceScore || 0}/100` : t('confidencePending');
     document.getElementById('detail-report-count').textContent = String(cafe.reportCount || 0);
     document.getElementById('verification-list').innerHTML = buildVerificationItems(cafe).map((item) => `<li>${item}</li>`).join('');
     renderForecastCard(cafe);
@@ -1457,7 +1532,9 @@ function renderProfileSummary() {
     document.getElementById('profile-approved-count').textContent = String(approvedCount);
     document.getElementById('profile-queue-count').textContent = String(adminQueue.length);
     document.getElementById('profile-activity').textContent = bestMatchCafe
-        ? t('topSpotActivity', { name: bestMatchCafe.name, score: bestMatchCafe.confidenceScore || 0 })
+        ? (hasConfidence(bestMatchCafe)
+            ? t('topSpotActivity', { name: bestMatchCafe.name, score: bestMatchCafe.confidenceScore || 0 })
+            : t('topSpotActivitySeed', { name: bestMatchCafe.name }))
         : t('noBackendActivity');
 }
 

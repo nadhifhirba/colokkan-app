@@ -83,7 +83,7 @@
                 <section class="breaker" aria-live="polite">
                     <p class="breaker__count" id="breaker-count">--</p>
                     <div class="breaker__text">
-                        <p class="breaker__label" id="breaker-label">colokan tercatat di Jakarta</p>
+                        <p class="breaker__label" id="breaker-label">colokan di Jakarta</p>
                         <p class="breaker__note" id="breaker-note">Dihitung dari catatan colokan tiap spot.</p>
                     </div>
                     <div class="breaker__bus" id="breaker-bus" aria-hidden="true"></div>
@@ -108,11 +108,11 @@
                     </section>
 
                     <section class="panel">
-                        <span class="section-label" id="go-now-label">Go now</span>
+                        <span class="section-label" id="go-now-label">Berangkat sekarang</span>
                         <div class="panel__body">
                             <div>
                                 <h2 class="best-match-title" id="go-now-name">Mencari spot terbaik buat sekarang...</h2>
-                                <p class="best-match-copy" id="go-now-meta">Forecast, confidence, dan mode kerja akan dipadukan di sini.</p>
+                                <p class="best-match-copy" id="go-now-meta">Ramalan jam ramai, tingkat yakin, dan mode kerja dipadukan di sini.</p>
                                 <p class="best-match-copy" id="go-now-copy">Nyalakan lokasi supaya ranking ini bisa mempertimbangkan jarak tempuh juga.</p>
                             </div>
                             <div class="best-match-score" aria-live="polite">
@@ -152,7 +152,7 @@
 
                 <div id="list-tab" class="tab-content" style="display: none;">
                     <div class="list-head" aria-hidden="true">
-                        <span>Spot</span><span>Colokan</span><span>WiFi</span><span>Noise · 5 ramai</span><span>Skor</span>
+                        <span>Spot</span><span>Colokan</span><span>WiFi</span><span id="list-head-noise">Bising · 5 ramai</span><span>Skor</span>
                     </div>
                     <div id="cafe-list" role="list" aria-label="Daftar spot kerja">
                     </div>
@@ -176,7 +176,7 @@
                         <div class="vital__viz" id="detail-plugs-viz" aria-hidden="true"></div>
                     </div>
                     <div class="vital">
-                        <span class="section-label">Noise</span>
+                        <span class="section-label" id="detail-noise-label">Kebisingan</span>
                         <div class="vital__figure vital__figure--text"><span id="detail-noise">--</span></div>
                         <div class="vital__viz" id="detail-noise-viz" aria-hidden="true"></div>
                     </div>
@@ -198,15 +198,15 @@
                     <h2 id="detail-verification-label">Verifikasi komunitas</h2>
                     <div class="trust-strip">
                         <div class="trust-pill">
-                            <span class="section-label">Freshness</span>
+                            <span class="section-label" id="detail-freshness-label">Kesegaran data</span>
                             <strong id="detail-freshness">Belum diverifikasi</strong>
                         </div>
                         <div class="trust-pill">
-                            <span class="section-label">Confidence</span>
+                            <span class="section-label" id="detail-confidence-label">Tingkat yakin</span>
                             <strong id="detail-confidence">0/100</strong>
                         </div>
                         <div class="trust-pill">
-                            <span class="section-label">Approved reports</span>
+                            <span class="section-label" id="detail-reports-label">Laporan disetujui</span>
                             <strong id="detail-report-count">0</strong>
                         </div>
                     </div>
@@ -219,19 +219,19 @@
                     <h2 id="detail-forecast-label">Forecast kerja</h2>
                     <div class="trust-strip">
                         <div class="trust-pill">
-                            <span class="section-label" id="forecast-best-label">Best time</span>
+                            <span class="section-label" id="forecast-best-label">Jam terbaik</span>
                             <strong id="detail-forecast-best">Belum cukup data</strong>
                         </div>
                         <div class="trust-pill">
-                            <span class="section-label" id="forecast-avoid-label">Risky time</span>
+                            <span class="section-label" id="forecast-avoid-label">Jam rawan</span>
                             <strong id="detail-forecast-avoid">Belum cukup data</strong>
                         </div>
                         <div class="trust-pill">
-                            <span class="section-label" id="forecast-now-label">Right now</span>
-                            <strong id="detail-forecast-now">Seed only</strong>
+                            <span class="section-label" id="forecast-now-label">Sekarang</span>
+                            <strong id="detail-forecast-now">Baru data awal</strong>
                         </div>
                     </div>
-                    <p id="detail-forecast-copy" class="best-match-copy">Forecast akan makin tajam setelah laporan approved menyebar di jam yang berbeda.</p>
+                    <p id="detail-forecast-copy" class="best-match-copy">Ramalan makin tajam setelah laporan yang disetujui tersebar di jam yang berbeda.</p>
                 </div>
             </div>
 
