@@ -770,6 +770,31 @@ a {
     display: none;
 }
 
+.list-note {
+    padding: 10px 20px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-soft);
+    border-bottom: 1px solid var(--hair);
+}
+
+.list-note[hidden],
+.best-match-score[hidden],
+.btn[hidden] {
+    display: none;
+}
+
+.detail-fit {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin: 4px 0 20px;
+}
+
+.list-head span {
+    white-space: nowrap;
+}
+
 .trust-badge {
     display: block;
     margin-top: 6px;

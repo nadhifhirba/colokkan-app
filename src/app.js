@@ -52,7 +52,7 @@ const TRANSLATIONS = {
         bestMatchEmptyReason: 'Sistem belum nemu kandidat yang layak buat mode ini.',
         bestMatchReason: '{mode}: {bits}.',
         detailBack: '← Kembali ke radar',
-        detailVitals: 'Tanda vital WFC',
+        detailVitals: 'Kondisi kerja',
         detailInfo: 'Info',
         detailHours: 'Cek jam operasional terbaru di Maps',
         detailOpenMaps: 'Buka di Maps',
@@ -83,7 +83,12 @@ const TRANSLATIONS = {
         contributeScreenshot: 'Upload screenshot speedtest',
         contributePlugs: 'Ketersediaan colokan',
         contributeNoise: 'Tingkat kebisingan',
-        listHeadNoise: 'Bising · 5 ramai',
+        listHeadNoise: 'Bising 1–5',
+        listHeadNoiseHint: '1 tenang, 5 ramai',
+        listNoteSeed: 'Belum ada spot yang diverifikasi langsung. Bising: 1 tenang, 5 ramai.',
+        listNote: '{verified} dari {spots} spot sudah diverifikasi langsung. Bising: 1 tenang, 5 ramai.',
+        plugsUnit: 'colokan',
+        detailFit: 'Skor kerja {score}/100 untuk mode {mode}',
         detailNoiseLabel: 'Kebisingan',
         contributeNotes: 'Catatan reviewer',
         contributeSubmit: 'Kirim laporan',
@@ -104,8 +109,8 @@ const TRANSLATIONS = {
         staleDaysAgo: 'Agak lama, {days} hari lalu',
         recheckDaysAgo: 'Perlu dicek ulang, {days} hari lalu',
         noFitSpot: 'Belum ada spot yang cocok',
-        fitMeta: '{neighborhood} · skor kerja {score}/100 · {reports} laporan disetujui',
-        fitMetaSeed: '{neighborhood} · skor kerja {score}/100',
+        fitMeta: '{neighborhood} · {reports} laporan disetujui',
+        fitMetaSeed: '{neighborhood}',
         confidenceBits: 'tingkat yakin {score}/100',
         reportsApproved: '{count} laporan disetujui',
         avgConfidence: 'tingkat yakin rata-rata {score}/100',
@@ -202,7 +207,7 @@ const TRANSLATIONS = {
         bestMatchEmptyReason: 'The system has not found a strong candidate for this mode.',
         bestMatchReason: '{mode}: {bits}.',
         detailBack: '← Back to radar',
-        detailVitals: 'WFC vitals',
+        detailVitals: 'Work conditions',
         detailInfo: 'Info',
         detailHours: 'Check the latest opening hours in Maps',
         detailOpenMaps: 'Open in Maps',
@@ -233,7 +238,12 @@ const TRANSLATIONS = {
         contributeScreenshot: 'Upload speedtest screenshot',
         contributePlugs: 'Outlet availability',
         contributeNoise: 'Noise level',
-        listHeadNoise: 'Noise · 5 loud',
+        listHeadNoise: 'Noise 1–5',
+        listHeadNoiseHint: '1 quiet, 5 loud',
+        listNoteSeed: 'No spot has been verified in person yet. Noise: 1 quiet, 5 loud.',
+        listNote: '{verified} of {spots} spots verified in person. Noise: 1 quiet, 5 loud.',
+        plugsUnit: 'outlets',
+        detailFit: 'Work score {score}/100 for {mode} mode',
         detailNoiseLabel: 'Noise',
         contributeNotes: 'Reviewer notes',
         contributeSubmit: 'Submit report',
@@ -254,8 +264,8 @@ const TRANSLATIONS = {
         staleDaysAgo: 'Slightly stale, {days} days ago',
         recheckDaysAgo: 'Needs recheck, {days} days ago',
         noFitSpot: 'No matching spot yet',
-        fitMeta: '{neighborhood} · work score {score}/100 · {reports} approved reports',
-        fitMetaSeed: '{neighborhood} · work score {score}/100',
+        fitMeta: '{neighborhood} · {reports} approved reports',
+        fitMetaSeed: '{neighborhood}',
         confidenceBits: 'confidence {score}/100',
         reportsApproved: '{count} approved reports',
         avgConfidence: 'avg confidence {score}/100',
@@ -612,6 +622,12 @@ function renderGoNowCard() {
     if (panelNode) panelNode.hidden = !goNowCafe && candidates.length > 0;
 
     locationNode.textContent = t('goNowUseLocation');
+    const located = Boolean(userLocation);
+    const scoreBlock = scoreNode.closest('.best-match-score');
+    if (scoreBlock) scoreBlock.hidden = !located;
+    locationNode.hidden = located;
+    actionNode.classList.toggle('btn-primary', located);
+    locationNode.classList.toggle('btn-primary', !located);
 
     if (!goNowCafe) {
         nameNode.textContent = t('goNowNoResult');
@@ -624,14 +640,16 @@ function renderGoNowCard() {
 
     const travelText = goNowCafe.distanceKm === null
         ? t('goNowTravelUnknown')
-        : `${t('goNowDistanceKm', { distance: goNowCafe.distanceKm.toFixed(1) })} · ${t('goNowEta', { minutes: Math.max(4, Math.round(goNowCafe.distanceKm * 6)) })}`;
+        : `${t('goNowDistanceKm', { distance: goNowCafe.distanceKm.toLocaleString(currentLanguage === 'id' ? 'id-ID' : 'en-US', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) })} · ${t('goNowEta', { minutes: Math.max(4, Math.round(goNowCafe.distanceKm * 6)) })}`;
 
     nameNode.textContent = goNowCafe.name;
     metaNode.textContent = `${getModeLabel(currentMode)} · ${travelText}`;
-    const copyBits = [goNowCafe.freshnessLabel];
+    const copyBits = [];
+    if (getFreshnessDays(goNowCafe) !== null) copyBits.push(goNowCafe.freshnessLabel);
     if (hasConfidence(goNowCafe)) copyBits.push(t('confidenceBits', { score: goNowCafe.confidenceScore || 0 }));
     if (hasForecast(goNowCafe)) copyBits.push(t('forecastBits', { score: getForecastBoost(goNowCafe) }));
-    copyNode.textContent = `${copyBits.join(' · ')}.`;
+    if (!located) copyNode.textContent = t('goNowCopy');
+    else copyNode.textContent = copyBits.length ? `${copyBits.join(' · ')}.` : t('goNowUseLocationReady');
     scoreNode.textContent = String(goNowCafe.goNowScore);
     actionNode.disabled = false;
 }
@@ -997,7 +1015,7 @@ function updateBestMatchCard(cafes = getFilteredCafes()) {
     const modeLabel = getModeLabel(currentMode);
     const reasonBits = [`${bestMatchCafe.wifi || '--'} Mbps`];
     if (hasConfidence(bestMatchCafe)) reasonBits.push(t('confidenceBits', { score: bestMatchCafe.confidenceScore || 0 }));
-    reasonBits.push(bestMatchCafe.freshnessLabel);
+    if (getFreshnessDays(bestMatchCafe) !== null) reasonBits.push(bestMatchCafe.freshnessLabel);
 
     nameNode.textContent = bestMatchCafe.name;
     metaNode.textContent = t(hasConfidence(bestMatchCafe) ? 'fitMeta' : 'fitMetaSeed', {
@@ -1064,7 +1082,8 @@ function renderBreaker(cafes) {
     const verified = cafes.filter((cafe) => (Number(cafe.reportCount) || 0) > 0).length;
     const slots = window.matchMedia('(max-width: 900px)').matches ? 12 : 24;
     const perSlot = Math.max(1, Math.ceil(total / slots));
-    const filled = Math.round(lit / perSlot);
+    const boxes = Math.ceil(total / perSlot);
+    const filled = lit >= total ? boxes : Math.min(boxes - 1, Math.round(lit / perSlot));
     const scaleNode = document.getElementById('breaker-scale');
     if (scaleNode) scaleNode.textContent = t('breakerScale', { n: perSlot });
 
@@ -1075,7 +1094,7 @@ function renderBreaker(cafes) {
     } else {
         noteNode.textContent = verified ? t('breakerNote', { verified }) : t('breakerNoteSeed');
     }
-    busNode.innerHTML = socketsHtml(filled, Math.ceil(total / perSlot));
+    busNode.innerHTML = socketsHtml(filled, boxes);
 }
 
 function relight() {
@@ -1209,6 +1228,17 @@ function renderList() {
         updateMapExperience();
     }
 
+    const noiseHeadNode = document.getElementById('list-head-noise');
+    if (noiseHeadNode) noiseHeadNode.title = t('listHeadNoiseHint');
+    const noteNode = document.getElementById('list-note');
+    if (noteNode) {
+        const verified = filteredCafes.filter((cafe) => getFreshnessDays(cafe) !== null).length;
+        noteNode.textContent = verified
+            ? t('listNote', { verified, spots: filteredCafes.length })
+            : t('listNoteSeed');
+        noteNode.hidden = !filteredCafes.length;
+    }
+
     if (!filteredCafes.length) {
         renderEmptyState(container, `${t('emptyList')}<br><button class="btn" type="button" onclick="resetFilters()">${t('resetFilters')}</button>`);
         return;
@@ -1220,7 +1250,7 @@ function renderList() {
                 <h2>${escapeHtml(cafe.name)}</h2>
                 <p class="list-item-location">${escapeHtml(cafe.neighborhood)}</p>
                 <p class="list-item-meta">${escapeHtml(displayPlugs(cafe))} · ${escapeHtml(displayNoise(cafe))}</p>
-                <span class="trust-badge">${hasConfidence(cafe) ? `${cafe.confidenceScore || 0}/100 · ` : ''}${escapeHtml(cafe.freshnessLabel)}</span>
+                ${getFreshnessDays(cafe) !== null ? `<span class="trust-badge">${hasConfidence(cafe) ? `${cafe.confidenceScore || 0}/100 · ` : ''}${escapeHtml(cafe.freshnessLabel)}</span>` : ''}
             </div>
             <div class="cell cell--socks">
                 ${socketsHtml(socketCount(cafe), 5, Math.min(index, 8))}
@@ -1407,7 +1437,12 @@ function showDetail(cafeId) {
 
     document.getElementById('detail-name').textContent = cafe.name;
     document.getElementById('detail-wifi').textContent = String(cafe.wifi || '--');
-    document.getElementById('detail-plugs').textContent = displayPlugs(cafe) || '--';
+    document.getElementById('detail-plugs').textContent = `${socketCount(cafe)}/5`;
+    document.getElementById('detail-plugs-unit').textContent = t('plugsUnit');
+    document.getElementById('detail-fit').textContent = t('detailFit', {
+        score: getFitScore(cafe),
+        mode: getModeLabel(currentMode).toLowerCase()
+    });
     document.getElementById('detail-noise').textContent = displayNoise(cafe) || '--';
     document.getElementById('detail-address').textContent = cafe.address || cafe.neighborhood || 'Alamat belum tersedia';
     document.getElementById('detail-hours').textContent = t('detailHours');

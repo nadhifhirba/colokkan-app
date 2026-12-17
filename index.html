@@ -121,8 +121,8 @@
                             </div>
                         </div>
                         <div class="go-now-actions">
-                            <button class="btn btn-primary" id="go-now-action" type="button" onclick="openGoNowSpot()">Lihat spot</button>
-                            <button class="btn" id="go-now-location-btn" type="button" onclick="requestUserLocation()">Pakai lokasi</button>
+                            <button class="btn btn-primary" id="go-now-location-btn" type="button" onclick="requestUserLocation()">Pakai lokasi</button>
+                            <button class="btn" id="go-now-action" type="button" onclick="openGoNowSpot()">Lihat spot</button>
                         </div>
                     </section>
                 </div>
@@ -151,8 +151,9 @@
                 </div>
 
                 <div id="list-tab" class="tab-content" style="display: none;">
+                    <p class="list-note" id="list-note">Belum ada spot yang diverifikasi langsung. Bising: 1 tenang, 5 ramai.</p>
                     <div class="list-head" aria-hidden="true">
-                        <span>Spot</span><span>Colokan</span><span>WiFi</span><span id="list-head-noise">Bising · 5 ramai</span><span>Skor</span>
+                        <span>Spot</span><span>Colokan</span><span>WiFi</span><span id="list-head-noise">Bising 1–5</span><span>Skor</span>
                     </div>
                     <div id="cafe-list" role="list" aria-label="Daftar spot kerja">
                     </div>
@@ -163,7 +164,9 @@
                 <button class="btn" id="detail-back-btn" onclick="showRadar()" aria-label="Kembali ke radar">← Kembali ke radar</button>
                 <h1 id="detail-name">Nama spot</h1>
 
-                <h2 class="section-title" id="detail-vitals-label">Tanda vital WFC</h2>
+                <p class="detail-fit" id="detail-fit"></p>
+
+                <h2 class="section-title" id="detail-vitals-label">Kondisi kerja</h2>
                 <div class="vitals">
                     <div class="vital">
                         <span class="section-label">WiFi</span>
@@ -172,7 +175,7 @@
                     </div>
                     <div class="vital">
                         <span class="section-label">Colokan</span>
-                        <div class="vital__figure vital__figure--text"><span id="detail-plugs">--</span></div>
+                        <div class="vital__figure"><span id="detail-plugs">--</span><small id="detail-plugs-unit">colokan</small></div>
                         <div class="vital__viz" id="detail-plugs-viz" aria-hidden="true"></div>
                     </div>
                     <div class="vital">
