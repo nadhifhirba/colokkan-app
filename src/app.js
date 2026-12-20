@@ -14,7 +14,7 @@ const TRANSLATIONS = {
         resetFilters: 'Hapus filter dan pencarian',
         breakerEmpty: 'Tidak ada spot yang lolos filter.',
         breakerScale: '1 kotak = {n} colokan · terang = lolos filter',
-        filterWifi: 'WiFi cepat (>50 Mbps)',
+        filterWifi: 'WiFi >50 Mbps',
         filterPlugs: 'Colokan melimpah',
         filterNoise: 'Zona tenang',
         mapTab: 'Kawasan',
@@ -32,6 +32,7 @@ const TRANSLATIONS = {
         goNowScore: 'Skor berangkat',
         goNowOpen: 'Lihat spot',
         goNowUseLocation: 'Pakai lokasi',
+        goNowNeedLocation: 'Lokasi belum aktif',
         goNowNoResult: 'Belum ada spot yang layak buat sekarang',
         goNowNoResultMeta: 'Coba ganti mode atau longgarkan filter.',
         goNowDistanceKm: '{distance} km',
@@ -43,10 +44,8 @@ const TRANSLATIONS = {
         openRecommendation: 'Buka rekomendasi',
         matchScore: 'Skor kecocokan',
         mapEyebrow: 'Mode peta',
-        mapTitle: 'Google Maps aktif hanya kalau browser key sudah direstrict',
-        mapFallback: 'Kalau key belum dikonfigurasi, app otomatis jatuh balik ke radar lokal tanpa third-party map.',
-        mapEnabled: 'Google Maps hidup dengan browser key yang harus direstrict per domain. Semua data spot tetap datang dari app, bukan dari Places API client.',
-        mapDisabled: 'Google Maps belum aktif di environment ini, jadi app jatuh balik ke radar lokal tanpa expose key. Set `GOOGLE_MAPS_BROWSER_KEY` di Netlify untuk menyalakannya.',
+        mapTitle: 'Radar perkiraan, bukan peta jalan.',
+        mapEnabled: 'Titik spot tetap dari catatan komunitas.',
         bestMatchEmptyTitle: 'Belum ada spot yang cocok',
         bestMatchEmptyMeta: 'Longgarkan filter atau ganti mode kerja.',
         bestMatchEmptyReason: 'Sistem belum nemu kandidat yang layak buat mode ini.',
@@ -169,7 +168,7 @@ const TRANSLATIONS = {
         resetFilters: 'Clear filters and search',
         breakerEmpty: 'No spot passes the filters.',
         breakerScale: '1 block = {n} outlets · lit = passes filters',
-        filterWifi: 'Fast WiFi (>50 Mbps)',
+        filterWifi: 'WiFi >50 Mbps',
         filterPlugs: 'Plenty of outlets',
         filterNoise: 'Quiet zone',
         mapTab: 'Map',
@@ -187,6 +186,7 @@ const TRANSLATIONS = {
         goNowScore: 'Departure score',
         goNowOpen: 'View spot',
         goNowUseLocation: 'Use location',
+        goNowNeedLocation: 'Location is off',
         goNowNoResult: 'No strong spot for right now',
         goNowNoResultMeta: 'Try another mode or loosen the filters.',
         goNowDistanceKm: '{distance} km',
@@ -198,10 +198,8 @@ const TRANSLATIONS = {
         openRecommendation: 'Open recommendation',
         matchScore: 'Match score',
         mapEyebrow: 'Map mode',
-        mapTitle: 'Google Maps only runs when the browser key is properly restricted',
-        mapFallback: 'If the key is missing, the app automatically falls back to the local radar without a third-party map.',
-        mapEnabled: 'Google Maps is active with a domain-restricted browser key. Cafe data still comes from the app, not from client-side Places calls.',
-        mapDisabled: 'Google Maps is not active in this environment, so the app falls back to the built-in radar without exposing a key. Set `GOOGLE_MAPS_BROWSER_KEY` in Netlify to enable it.',
+        mapTitle: 'Rough radar, not a street map.',
+        mapEnabled: 'Spot pins still come from community notes.',
         bestMatchEmptyTitle: 'No matching spot yet',
         bestMatchEmptyMeta: 'Loosen the filters or switch work mode.',
         bestMatchEmptyReason: 'The system has not found a strong candidate for this mode.',
@@ -629,6 +627,15 @@ function renderGoNowCard() {
     actionNode.classList.toggle('btn-primary', located);
     locationNode.classList.toggle('btn-primary', !located);
 
+    metaNode.hidden = !located;
+    actionNode.hidden = !located;
+    if (!located) {
+        nameNode.textContent = t('goNowNeedLocation');
+        copyNode.textContent = t('goNowCopy');
+        actionNode.disabled = true;
+        return;
+    }
+
     if (!goNowCafe) {
         nameNode.textContent = t('goNowNoResult');
         metaNode.textContent = t('goNowNoResultMeta');
@@ -770,7 +777,9 @@ function getMapShellCopyNode() {
 
 function setMapShellCopy(message) {
     const node = getMapShellCopyNode();
-    if (node) node.textContent = message;
+    if (!node) return;
+    node.textContent = message;
+    node.hidden = !message;
 }
 
 async function getPublicConfig() {
@@ -885,7 +894,7 @@ async function ensureGoogleMapsReady() {
             const radarNode = document.getElementById('map-radar');
             if (googleMapNode) googleMapNode.hidden = true;
             if (radarNode) radarNode.hidden = false;
-            setMapShellCopy(t('mapDisabled'));
+            setMapShellCopy('');
             reject(new Error('Google Maps auth failed'));
         };
 
@@ -937,7 +946,7 @@ async function updateMapExperience() {
     googleMapNode.hidden = true;
     radarNode.hidden = false;
     clearGoogleMarkers();
-    setMapShellCopy(t('mapDisabled'));
+    setMapShellCopy('');
     renderMapRadar();
 }
 
@@ -990,7 +999,9 @@ async function loadCafes() {
 
 function updateModeButtons() {
     document.querySelectorAll('.mode-chip').forEach((button) => {
-        button.setAttribute('aria-pressed', button.dataset.mode === currentMode ? 'true' : 'false');
+        const on = button.dataset.mode === currentMode;
+        button.setAttribute('aria-checked', on ? 'true' : 'false');
+        button.tabIndex = on ? 0 : -1;
     });
 }
 
@@ -1135,20 +1146,37 @@ function renderMapRadar() {
     const featuredIds = new Set(cafes.slice(0, 4).map((cafe) => cafe.id));
     const anyConfidence = cafes.some(hasConfidence);
 
+    const shown = container.getBoundingClientRect().width || width;
+    const fontSize = Math.max(11, Math.round((8 * width) / shown));
+    const placed = [];
+    const labels = [];
     const dots = cafes.map((cafe) => {
         const x = padding + (((Number(cafe.lng) - minLng) / lngRange) * (width - (padding * 2)));
         const y = height - padding - (((Number(cafe.lat) - minLat) / latRange) * (height - (padding * 2)));
         const radius = anyConfidence ? 6 + Math.round((Number(cafe.confidenceScore || 0) / 100) * 8) : 8;
         const fill = cafe.id === bestMatchCafe?.id ? '#FAD80D' : '#FFFFFF';
         const safeName = escapeHtml(cafe.name);
+        const labelWidth = cafe.name.length * fontSize * 0.62;
+        const flip = x + radius + 6 + labelWidth > width - 8;
+        const labelX = flip ? x - radius - 6 - labelWidth : x + radius + 6;
+        let labelY = y + 4;
+        if (featuredIds.has(cafe.id)) {
+            const hits = (top) => placed.some((box) => labelX < box.right && labelX + labelWidth > box.left && top - fontSize < box.bottom && top > box.bottom - fontSize - 2);
+            let tries = 0;
+            while (hits(labelY) && tries < 6) {
+                labelY += fontSize + 2;
+                tries += 1;
+            }
+            placed.push({ left: labelX, right: labelX + labelWidth, bottom: labelY });
+        }
         const label = featuredIds.has(cafe.id)
-            ? `<text x="${x + radius + 6}" y="${y + 4}" font-size="11" font-weight="700" fill="#111111">${safeName}</text>`
+            ? `<text x="${flip ? x - radius - 6 : x + radius + 6}" y="${labelY}" text-anchor="${flip ? 'end' : 'start'}" font-size="${fontSize}" font-weight="700" fill="#111111" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${safeName}</text>`
             : '';
+        labels.push(label);
         return `
             <g tabindex="0" role="button" aria-label="Buka detail ${safeName}" onclick="showDetail('${escapeHtml(cafe.id)}')">
                 <rect x="${x - radius}" y="${y - radius}" width="${radius * 2}" height="${radius * 2}" fill="${fill}" stroke="#111111" stroke-width="1.5"></rect>
                 <title>${safeName} | ${escapeHtml(cafe.neighborhood)} | ${escapeHtml(cafe.wifi || '--')} Mbps${hasConfidence(cafe) ? ` | ${t('confidenceBits', { score: cafe.confidenceScore || 0 })}` : ''}</title>
-                ${label}
             </g>
         `;
     }).join('');
@@ -1156,13 +1184,14 @@ function renderMapRadar() {
     container.innerHTML = `
         <svg viewBox="0 0 ${width} ${height}" aria-label="Radar spot kerja Jakarta">
             <rect x="1" y="1" width="${width - 2}" height="${height - 2}" fill="transparent" stroke="#111111" stroke-width="1"></rect>
-            <text x="${padding}" y="28" font-size="12" font-weight="700" fill="#111111">${t('west')}</text>
-            <text x="${width - 90}" y="28" font-size="12" font-weight="700" fill="#111111">${t('east')}</text>
-            <text x="${padding}" y="${height - 12}" font-size="12" font-weight="700" fill="#111111">${t('north')}</text>
-            <text x="${width - 86}" y="${height - 12}" font-size="12" font-weight="700" fill="#111111">${t('south')}</text>
+            <text x="${padding}" y="28" font-size="${fontSize + 1}" font-weight="700" fill="#111111">${t('west')}</text>
+            <text x="${width - 90}" y="28" font-size="${fontSize + 1}" font-weight="700" fill="#111111">${t('east')}</text>
+            <text x="${padding}" y="${height - 12}" font-size="${fontSize + 1}" font-weight="700" fill="#111111">${t('north')}</text>
+            <text x="${width - 86}" y="${height - 12}" font-size="${fontSize + 1}" font-weight="700" fill="#111111">${t('south')}</text>
             <line x1="${padding}" y1="${height / 2}" x2="${width - padding}" y2="${height / 2}" stroke="rgba(17,17,17,0.3)" stroke-dasharray="6 6"></line>
             <line x1="${width / 2}" y1="${padding}" x2="${width / 2}" y2="${height - padding}" stroke="rgba(17,17,17,0.3)" stroke-dasharray="6 6"></line>
             ${dots}
+            <g aria-hidden="true" pointer-events="none">${labels.join('')}</g>
         </svg>
         <div class="map-radar__legend">
             <span><i class="is-best"></i> ${t('bestMatchLegend')}</span>
@@ -1718,6 +1747,17 @@ window.requestUserLocation = requestUserLocation;
 window.reviewReport = reviewReport;
 window.setLanguage = setLanguage;
 window.setWorkMode = setWorkMode;
+
+document.querySelector('.mode-chips')?.addEventListener('keydown', (event) => {
+    const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+    if (!(event.key in keys)) return;
+    const chips = Array.from(document.querySelectorAll('.mode-chip'));
+    const index = chips.findIndex((chip) => chip.dataset.mode === currentMode);
+    const next = chips[(index + keys[event.key] + chips.length) % chips.length];
+    event.preventDefault();
+    setWorkMode(next.dataset.mode);
+    next.focus();
+});
 window.showContribute = showContribute;
 window.showDetail = showDetail;
 window.showProfile = showProfile;

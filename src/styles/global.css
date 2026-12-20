@@ -256,13 +256,13 @@ a {
     left: 15px;
 }
 
-.mode-chip[aria-pressed="true"]::before,
+.mode-chip[aria-checked="true"]::before,
 .switch input:checked + .switch__track {
     background: var(--yellow);
     border-color: var(--yellow);
 }
 
-.mode-chip[aria-pressed="true"]::after {
+.mode-chip[aria-checked="true"]::after {
     transform: translateX(18px);
     background: var(--ink);
 }
@@ -272,7 +272,7 @@ a {
     background: var(--ink);
 }
 
-.mode-chip[aria-pressed="true"],
+.mode-chip[aria-checked="true"],
 .switch:has(input:checked) {
     color: var(--yellow);
 }

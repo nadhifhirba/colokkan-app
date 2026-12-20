@@ -56,19 +56,19 @@
             </div>
 
             <div class="rail__switches">
-                <div class="switch-group" role="group" aria-labelledby="mode-label">
+                <div class="switch-group">
                     <span class="section-label" id="mode-label">Mode kerja</span>
-                    <div class="mode-chips">
-                        <button class="mode-chip" id="mode-focus-btn" data-mode="focus" type="button" onclick="setWorkMode('focus')" aria-pressed="true">Fokus</button>
-                        <button class="mode-chip" id="mode-meeting-btn" data-mode="meeting" type="button" onclick="setWorkMode('meeting')" aria-pressed="false">Meeting</button>
-                        <button class="mode-chip" id="mode-vibe-btn" data-mode="vibe" type="button" onclick="setWorkMode('vibe')" aria-pressed="false">Ngopi santai</button>
-                        <button class="mode-chip" id="mode-all-btn" data-mode="all" type="button" onclick="setWorkMode('all')" aria-pressed="false">Semua</button>
+                    <div class="mode-chips" role="radiogroup" aria-labelledby="mode-label">
+                        <button class="mode-chip" id="mode-focus-btn" data-mode="focus" type="button" role="radio" onclick="setWorkMode('focus')" aria-checked="true">Fokus</button>
+                        <button class="mode-chip" id="mode-meeting-btn" data-mode="meeting" type="button" role="radio" onclick="setWorkMode('meeting')" aria-checked="false" tabindex="-1">Meeting</button>
+                        <button class="mode-chip" id="mode-vibe-btn" data-mode="vibe" type="button" role="radio" onclick="setWorkMode('vibe')" aria-checked="false" tabindex="-1">Ngopi santai</button>
+                        <button class="mode-chip" id="mode-all-btn" data-mode="all" type="button" role="radio" onclick="setWorkMode('all')" aria-checked="false" tabindex="-1">Semua</button>
                     </div>
                 </div>
                 <div class="switch-group" role="group" aria-labelledby="filter-trigger">
                     <span class="section-label" id="filter-trigger">Filter</span>
                     <div class="switch-list">
-                        <label class="switch"><input type="checkbox" id="filter-wifi" onchange="applyFilters()"><span class="switch__track" aria-hidden="true"></span><span class="switch__text" id="filter-wifi-text">WiFi cepat (&gt;50 Mbps)</span></label>
+                        <label class="switch"><input type="checkbox" id="filter-wifi" onchange="applyFilters()"><span class="switch__track" aria-hidden="true"></span><span class="switch__text" id="filter-wifi-text">WiFi &gt;50 Mbps</span></label>
                         <label class="switch"><input type="checkbox" id="filter-plugs" onchange="applyFilters()"><span class="switch__track" aria-hidden="true"></span><span class="switch__text" id="filter-plugs-text">Colokan melimpah</span></label>
                         <label class="switch"><input type="checkbox" id="filter-noise" onchange="applyFilters()"><span class="switch__track" aria-hidden="true"></span><span class="switch__text" id="filter-noise-text">Zona tenang</span></label>
                     </div>
@@ -137,8 +137,8 @@
                         <div class="map-shell" id="map-shell">
                             <div>
                                 <span class="map-shell__status" id="map-shell-eyebrow">Map mode</span>
-                                <h2 class="map-shell__title" id="map-shell-title">Google Maps aktif hanya kalau browser key sudah direstrict</h2>
-                                <p class="map-shell__copy" id="map-shell-copy">Kalau key belum dikonfigurasi, app otomatis jatuh balik ke radar lokal tanpa third-party map.</p>
+                                <h2 class="map-shell__title" id="map-shell-title">Radar perkiraan, bukan peta jalan.</h2>
+                                <p class="map-shell__copy" id="map-shell-copy" hidden></p>
                             </div>
                         </div>
 
