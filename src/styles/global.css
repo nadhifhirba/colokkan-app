@@ -251,20 +251,24 @@ a {
     position: relative;
 }
 
-.mode-chip::after {
-    top: 15px;
-    left: 15px;
+.mode-chip::before {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
 }
 
-.mode-chip[aria-checked="true"]::before,
+.mode-chip::after {
+    display: none;
+}
+
 .switch input:checked + .switch__track {
     background: var(--yellow);
     border-color: var(--yellow);
 }
 
-.mode-chip[aria-checked="true"]::after {
-    transform: translateX(18px);
-    background: var(--ink);
+.mode-chip[aria-checked="true"]::before {
+    border-color: var(--yellow);
+    background: radial-gradient(circle, var(--yellow) 0 5px, transparent 5.5px);
 }
 
 .switch input:checked + .switch__track::after {

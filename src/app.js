@@ -13,7 +13,7 @@ const TRANSLATIONS = {
         breakerNoteSeed: 'Perkiraan dari catatan awal tiap spot yang lolos filter. Belum ada laporan komunitas yang disetujui. Bukan sensor langsung.',
         resetFilters: 'Hapus filter dan pencarian',
         breakerEmpty: 'Tidak ada spot yang lolos filter.',
-        breakerScale: '1 kotak = {n} colokan · terang = lolos filter',
+        breakerScale: '1 kotak = {n} colokan · {lit} dari {boxes} kotak terang, lolos filter',
         filterWifi: 'WiFi >50 Mbps',
         filterPlugs: 'Colokan melimpah',
         filterNoise: 'Zona tenang',
@@ -121,6 +121,7 @@ const TRANSLATIONS = {
         west: 'BARAT',
         east: 'TIMUR',
         north: 'UTARA',
+        northArrow: '↑ UTARA',
         south: 'SELATAN',
         slot_weekday_morning: 'hari kerja pagi',
         slot_weekday_lunch: 'hari kerja siang',
@@ -167,7 +168,7 @@ const TRANSLATIONS = {
         breakerNoteSeed: 'Estimated from the starting notes of each spot passing the filters. No community reports approved yet. Not a live sensor.',
         resetFilters: 'Clear filters and search',
         breakerEmpty: 'No spot passes the filters.',
-        breakerScale: '1 block = {n} outlets · lit = passes filters',
+        breakerScale: '1 block = {n} outlets · {lit} of {boxes} blocks lit, passing filters',
         filterWifi: 'WiFi >50 Mbps',
         filterPlugs: 'Plenty of outlets',
         filterNoise: 'Quiet zone',
@@ -275,6 +276,7 @@ const TRANSLATIONS = {
         west: 'WEST',
         east: 'EAST',
         north: 'NORTH',
+        northArrow: '↑ NORTH',
         south: 'SOUTH',
         slot_weekday_morning: 'weekday morning',
         slot_weekday_lunch: 'weekday lunch',
@@ -1096,7 +1098,7 @@ function renderBreaker(cafes) {
     const boxes = Math.ceil(total / perSlot);
     const filled = lit >= total ? boxes : Math.min(boxes - 1, Math.round(lit / perSlot));
     const scaleNode = document.getElementById('breaker-scale');
-    if (scaleNode) scaleNode.textContent = t('breakerScale', { n: perSlot });
+    if (scaleNode) scaleNode.textContent = t('breakerScale', { n: perSlot, lit: filled, boxes });
 
     countNode.textContent = String(lit);
     labelNode.textContent = t('breakerLabel', { spots: cafes.length });
@@ -1148,31 +1150,54 @@ function renderMapRadar() {
 
     const shown = container.getBoundingClientRect().width || width;
     const fontSize = Math.max(11, Math.round((8 * width) / shown));
-    const placed = [];
-    const labels = [];
-    const dots = cafes.map((cafe) => {
+    const points = cafes.map((cafe) => {
         const x = padding + (((Number(cafe.lng) - minLng) / lngRange) * (width - (padding * 2)));
         const y = height - padding - (((Number(cafe.lat) - minLat) / latRange) * (height - (padding * 2)));
         const radius = anyConfidence ? 6 + Math.round((Number(cafe.confidenceScore || 0) / 100) * 8) : 8;
+        return { cafe, x, y, radius };
+    });
+    const squares = points.map((p) => ({ left: p.x - p.radius - 2, right: p.x + p.radius + 2, top: p.y - p.radius - 2, bottom: p.y + p.radius + 2, id: p.cafe.id }));
+    const arrowBox = { left: (width / 2) - 50, right: (width / 2) + 50, top: 0, bottom: 26 };
+    const placed = [];
+    const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    const labelBox = (anchorX, baseline, w, end) => ({
+        left: end ? anchorX - w : anchorX,
+        right: end ? anchorX : anchorX + w,
+        top: baseline - fontSize,
+        bottom: baseline + 3
+    });
+    const labels = [];
+    const dots = points.map(({ cafe, x, y, radius }) => {
         const fill = cafe.id === bestMatchCafe?.id ? '#FAD80D' : '#FFFFFF';
         const safeName = escapeHtml(cafe.name);
-        const labelWidth = cafe.name.length * fontSize * 0.62;
-        const flip = x + radius + 6 + labelWidth > width - 8;
-        const labelX = flip ? x - radius - 6 - labelWidth : x + radius + 6;
-        let labelY = y + 4;
         if (featuredIds.has(cafe.id)) {
-            const hits = (top) => placed.some((box) => labelX < box.right && labelX + labelWidth > box.left && top - fontSize < box.bottom && top > box.bottom - fontSize - 2);
-            let tries = 0;
-            while (hits(labelY) && tries < 6) {
-                labelY += fontSize + 2;
-                tries += 1;
-            }
-            placed.push({ left: labelX, right: labelX + labelWidth, bottom: labelY });
+            const labelWidth = cafe.name.length * fontSize * 0.62;
+            const gap = radius + 6;
+            const mid = y + (fontSize * 0.35);
+            const candidates = [
+                { ax: x + gap, by: mid, end: false },
+                { ax: x - gap, by: mid, end: true },
+                { ax: x - (labelWidth / 2), by: y - radius - 6, end: false },
+                { ax: x - (labelWidth / 2), by: y + radius + fontSize + 2, end: false },
+                { ax: x + gap, by: y - radius - 4, end: false },
+                { ax: x - gap, by: y - radius - 4, end: true },
+                { ax: x + gap, by: y + radius + fontSize, end: false },
+                { ax: x - gap, by: y + radius + fontSize, end: true }
+            ];
+            const score = (c) => {
+                const box = labelBox(c.ax, c.by, labelWidth, c.end);
+                let cost = 0;
+                if (box.left < 6 || box.right > width - 6 || box.top < 4 || box.bottom > height - 4) cost += 100;
+                if (overlaps(box, arrowBox)) cost += 50;
+                cost += squares.filter((sq) => sq.id !== cafe.id && overlaps(box, sq)).length * 10;
+                cost += placed.filter((other) => overlaps(box, other)).length * 20;
+                return { c, box, cost };
+            };
+            const best = candidates.map(score).reduce((a, b) => (b.cost < a.cost ? b : a));
+            placed.push(best.box);
+            const anchor = best.c.end ? 'end' : 'start';
+            labels.push(`<text x="${best.c.ax}" y="${best.c.by}" text-anchor="${anchor}" font-size="${fontSize}" font-weight="700" fill="#111111" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${safeName}</text>`);
         }
-        const label = featuredIds.has(cafe.id)
-            ? `<text x="${flip ? x - radius - 6 : x + radius + 6}" y="${labelY}" text-anchor="${flip ? 'end' : 'start'}" font-size="${fontSize}" font-weight="700" fill="#111111" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${safeName}</text>`
-            : '';
-        labels.push(label);
         return `
             <g tabindex="0" role="button" aria-label="Buka detail ${safeName}" onclick="showDetail('${escapeHtml(cafe.id)}')">
                 <rect x="${x - radius}" y="${y - radius}" width="${radius * 2}" height="${radius * 2}" fill="${fill}" stroke="#111111" stroke-width="1.5"></rect>
@@ -1184,10 +1209,7 @@ function renderMapRadar() {
     container.innerHTML = `
         <svg viewBox="0 0 ${width} ${height}" aria-label="Radar spot kerja Jakarta">
             <rect x="1" y="1" width="${width - 2}" height="${height - 2}" fill="transparent" stroke="#111111" stroke-width="1"></rect>
-            <text x="${padding}" y="28" font-size="${fontSize + 1}" font-weight="700" fill="#111111">${t('west')}</text>
-            <text x="${width - 90}" y="28" font-size="${fontSize + 1}" font-weight="700" fill="#111111">${t('east')}</text>
-            <text x="${padding}" y="${height - 12}" font-size="${fontSize + 1}" font-weight="700" fill="#111111">${t('north')}</text>
-            <text x="${width - 86}" y="${height - 12}" font-size="${fontSize + 1}" font-weight="700" fill="#111111">${t('south')}</text>
+            <text x="${width / 2}" y="20" text-anchor="middle" font-size="${fontSize + 1}" font-weight="700" fill="#111111">${t('northArrow')}</text>
             <line x1="${padding}" y1="${height / 2}" x2="${width - padding}" y2="${height / 2}" stroke="rgba(17,17,17,0.3)" stroke-dasharray="6 6"></line>
             <line x1="${width / 2}" y1="${padding}" x2="${width / 2}" y2="${height - padding}" stroke="rgba(17,17,17,0.3)" stroke-dasharray="6 6"></line>
             ${dots}
