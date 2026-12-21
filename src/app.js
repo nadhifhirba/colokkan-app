@@ -969,9 +969,9 @@ async function apiFetch(path, options = {}) {
 }
 
 function shouldUseBackend() {
-    const isLocal = ['127.0.0.1', 'localhost'].includes(window.location.hostname);
-    if (!isLocal) return true;
-    return window.location.port === '8888';
+    const { hostname, port } = window.location;
+    if (['127.0.0.1', 'localhost'].includes(hostname)) return port === '8888';
+    return hostname.endsWith('.netlify.app');
 }
 
 async function loadCafes() {
