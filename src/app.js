@@ -82,10 +82,11 @@ const TRANSLATIONS = {
         contributeScreenshot: 'Upload screenshot speedtest',
         contributePlugs: 'Ketersediaan colokan',
         contributeNoise: 'Tingkat kebisingan',
-        listHeadNoise: 'Bising 1–5',
+        listHeadNoise: 'Bising, 1 tenang sampai 5 ramai',
         listHeadNoiseHint: '1 tenang, 5 ramai',
-        listNoteSeed: 'Belum ada spot yang diverifikasi langsung. Bising: 1 tenang, 5 ramai.',
-        listNote: '{verified} dari {spots} spot sudah diverifikasi langsung. Bising: 1 tenang, 5 ramai.',
+        listNoteSeed: 'Belum ada spot yang diverifikasi langsung.',
+        listNoteScale: 'Bising: 1 tenang, 5 ramai.',
+        listNote: '{verified} dari {spots} spot sudah diverifikasi langsung.',
         plugsUnit: 'colokan',
         detailFit: 'Skor kerja {score}/100 untuk mode {mode}',
         detailNoiseLabel: 'Kebisingan',
@@ -237,10 +238,11 @@ const TRANSLATIONS = {
         contributeScreenshot: 'Upload speedtest screenshot',
         contributePlugs: 'Outlet availability',
         contributeNoise: 'Noise level',
-        listHeadNoise: 'Noise 1–5',
+        listHeadNoise: 'Noise, 1 quiet to 5 loud',
         listHeadNoiseHint: '1 quiet, 5 loud',
-        listNoteSeed: 'No spot has been verified in person yet. Noise: 1 quiet, 5 loud.',
-        listNote: '{verified} of {spots} spots verified in person. Noise: 1 quiet, 5 loud.',
+        listNoteSeed: 'No spot has been verified in person yet.',
+        listNoteScale: 'Noise: 1 quiet, 5 loud.',
+        listNote: '{verified} of {spots} spots verified in person.',
         plugsUnit: 'outlets',
         detailFit: 'Work score {score}/100 for {mode} mode',
         detailNoiseLabel: 'Noise',
@@ -1145,17 +1147,51 @@ function renderMapRadar() {
     const maxLng = Math.max(...lngs);
     const latRange = Math.max(0.0001, maxLat - minLat);
     const lngRange = Math.max(0.0001, maxLng - minLng);
-    const featuredIds = new Set(cafes.slice(0, 4).map((cafe) => cafe.id));
+    const topByArea = new Map();
+    cafes.forEach((cafe) => {
+        const key = cafe.neighborhood || 'Lainnya';
+        const current = topByArea.get(key);
+        if (!current || cafe.score > current.score) topByArea.set(key, cafe);
+    });
+    const featuredIds = new Set([...topByArea.values()].map((cafe) => cafe.id));
+    if (bestMatchCafe) featuredIds.add(bestMatchCafe.id);
+    const lngScale = Math.cos((((minLat + maxLat) / 2) * Math.PI) / 180);
+    const unit = Math.min((width - (padding * 2)) / (lngRange * lngScale), (height - (padding * 2)) / latRange);
+    const offsetX = (width - (lngRange * lngScale * unit)) / 2;
+    const offsetY = (height - (latRange * unit)) / 2;
     const anyConfidence = cafes.some(hasConfidence);
 
     const shown = container.getBoundingClientRect().width || width;
     const fontSize = Math.max(11, Math.round((8 * width) / shown));
     const points = cafes.map((cafe) => {
-        const x = padding + (((Number(cafe.lng) - minLng) / lngRange) * (width - (padding * 2)));
-        const y = height - padding - (((Number(cafe.lat) - minLat) / latRange) * (height - (padding * 2)));
+        const x = offsetX + ((Number(cafe.lng) - minLng) * lngScale * unit);
+        const y = height - offsetY - ((Number(cafe.lat) - minLat) * unit);
         const radius = anyConfidence ? 6 + Math.round((Number(cafe.confidenceScore || 0) / 100) * 8) : 8;
         return { cafe, x, y, radius };
     });
+    for (let pass = 0; pass < 12; pass += 1) {
+        let moved = false;
+        for (let i = 0; i < points.length; i += 1) {
+            for (let j = i + 1; j < points.length; j += 1) {
+                const a = points[i];
+                const b = points[j];
+                const need = a.radius + b.radius + 3;
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                if (Math.abs(dx) >= need || Math.abs(dy) >= need) continue;
+                const dist = Math.hypot(dx, dy) || 1;
+                const push = (need - Math.max(Math.abs(dx), Math.abs(dy))) / 2;
+                const ux = dist > 1 ? dx / dist : 1;
+                const uy = dist > 1 ? dy / dist : 0;
+                a.x -= ux * push;
+                a.y -= uy * push;
+                b.x += ux * push;
+                b.y += uy * push;
+                moved = true;
+            }
+        }
+        if (!moved) break;
+    }
     const squares = points.map((p) => ({ left: p.x - p.radius - 2, right: p.x + p.radius + 2, top: p.y - p.radius - 2, bottom: p.y + p.radius + 2, id: p.cafe.id }));
     const arrowBox = { left: (width / 2) - 50, right: (width / 2) + 50, top: 0, bottom: 26 };
     const placed = [];
@@ -1287,6 +1323,10 @@ function renderList() {
         noteNode.textContent = verified
             ? t('listNote', { verified, spots: filteredCafes.length })
             : t('listNoteSeed');
+        const scaleNode = document.createElement('span');
+        scaleNode.className = 'list-note__scale';
+        scaleNode.textContent = ` ${t('listNoteScale')}`;
+        noteNode.append(scaleNode);
         noteNode.hidden = !filteredCafes.length;
     }
 

@@ -532,6 +532,10 @@ a {
     }
 }
 
+.relit .breaker .sock.on {
+    animation: none;
+}
+
 .relit .breaker__count {
     animation: flip 0.4s steps(4) both;
 }
@@ -776,6 +780,17 @@ a {
 
 .list-head span {
     white-space: nowrap;
+}
+
+.list-head #list-head-noise {
+    white-space: normal;
+    line-height: 1.35;
+}
+
+@media (min-width: 901px) {
+    .list-note__scale {
+        display: none;
+    }
 }
 
 .trust-badge {
