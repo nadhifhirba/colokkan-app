@@ -14,6 +14,7 @@ const TRANSLATIONS = {
         resetFilters: 'Hapus filter dan pencarian',
         breakerEmpty: 'Tidak ada spot yang lolos filter.',
         breakerScale: '1 kotak = {n} colokan · {lit} dari {boxes} kotak terang, lolos filter',
+        breakerScaleRounded: '1 kotak = {n} colokan · {boxes} kotak, dibulatkan ke atas · {lit} terang, lolos filter',
         filterWifi: 'WiFi >50 Mbps',
         filterPlugs: 'Colokan melimpah',
         filterNoise: 'Zona tenang',
@@ -82,7 +83,7 @@ const TRANSLATIONS = {
         contributeScreenshot: 'Upload screenshot speedtest',
         contributePlugs: 'Ketersediaan colokan',
         contributeNoise: 'Tingkat kebisingan',
-        listHeadNoise: 'Bising, 1 tenang sampai 5 ramai',
+        listHeadNoise: 'Bising 1-5',
         listHeadNoiseHint: '1 tenang, 5 ramai',
         listNoteSeed: 'Belum ada spot yang diverifikasi langsung.',
         listNoteScale: 'Bising: 1 tenang, 5 ramai.',
@@ -170,6 +171,7 @@ const TRANSLATIONS = {
         resetFilters: 'Clear filters and search',
         breakerEmpty: 'No spot passes the filters.',
         breakerScale: '1 block = {n} outlets · {lit} of {boxes} blocks lit, passing filters',
+        breakerScaleRounded: '1 block = {n} outlets · {boxes} blocks, rounded up · {lit} lit, passing filters',
         filterWifi: 'WiFi >50 Mbps',
         filterPlugs: 'Plenty of outlets',
         filterNoise: 'Quiet zone',
@@ -238,7 +240,7 @@ const TRANSLATIONS = {
         contributeScreenshot: 'Upload speedtest screenshot',
         contributePlugs: 'Outlet availability',
         contributeNoise: 'Noise level',
-        listHeadNoise: 'Noise, 1 quiet to 5 loud',
+        listHeadNoise: 'Noise 1-5',
         listHeadNoiseHint: '1 quiet, 5 loud',
         listNoteSeed: 'No spot has been verified in person yet.',
         listNoteScale: 'Noise: 1 quiet, 5 loud.',
@@ -1100,7 +1102,7 @@ function renderBreaker(cafes) {
     const boxes = Math.ceil(total / perSlot);
     const filled = lit >= total ? boxes : Math.min(boxes - 1, Math.round(lit / perSlot));
     const scaleNode = document.getElementById('breaker-scale');
-    if (scaleNode) scaleNode.textContent = t('breakerScale', { n: perSlot, lit: filled, boxes });
+    if (scaleNode) scaleNode.textContent = t(total % perSlot ? 'breakerScaleRounded' : 'breakerScale', { n: perSlot, lit: filled, boxes });
 
     countNode.textContent = String(lit);
     labelNode.textContent = t('breakerLabel', { spots: cafes.length });
@@ -1203,39 +1205,49 @@ function renderMapRadar() {
         bottom: baseline + 3
     });
     const labels = [];
+    const peeks = [];
+    const placeLabel = (cafe, x, y, radius) => {
+        const labelWidth = cafe.name.length * fontSize * 0.62;
+        const gap = radius + 6;
+        const mid = y + (fontSize * 0.35);
+        const candidates = [
+            { ax: x + gap, by: mid, end: false },
+            { ax: x - gap, by: mid, end: true },
+            { ax: x - (labelWidth / 2), by: y - radius - 6, end: false },
+            { ax: x - (labelWidth / 2), by: y + radius + fontSize + 2, end: false },
+            { ax: x + gap, by: y - radius - 4, end: false },
+            { ax: x - gap, by: y - radius - 4, end: true },
+            { ax: x + gap, by: y + radius + fontSize, end: false },
+            { ax: x - gap, by: y + radius + fontSize, end: true }
+        ];
+        const score = (c) => {
+            const box = labelBox(c.ax, c.by, labelWidth, c.end);
+            let cost = 0;
+            if (box.left < 6 || box.right > width - 6 || box.top < 4 || box.bottom > height - 4) cost += 100;
+            if (overlaps(box, arrowBox)) cost += 50;
+            cost += squares.filter((sq) => sq.id !== cafe.id && overlaps(box, sq)).length * 10;
+            cost += placed.filter((other) => overlaps(box, other)).length * 20;
+            return { c, box, cost };
+        };
+        return candidates.map(score).reduce((a, b) => (b.cost < a.cost ? b : a));
+    };
+    const labelText = (best, safeName, extra = '') => `<text${extra} x="${best.c.ax}" y="${best.c.by}" text-anchor="${best.c.end ? 'end' : 'start'}" font-size="${fontSize}" font-weight="700" fill="#111111" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${safeName}</text>`;
+    points.forEach(({ cafe, x, y, radius }) => {
+        if (!featuredIds.has(cafe.id)) return;
+        const best = placeLabel(cafe, x, y, radius);
+        placed.push(best.box);
+        labels.push(labelText(best, escapeHtml(cafe.name)));
+    });
+    points.forEach(({ cafe, x, y, radius }) => {
+        if (featuredIds.has(cafe.id)) return;
+        const best = placeLabel(cafe, x, y, radius);
+        peeks.push(labelText(best, escapeHtml(cafe.name), ` class="radar-peek" data-for="${escapeHtml(cafe.id)}" display="none"`));
+    });
     const dots = points.map(({ cafe, x, y, radius }) => {
         const fill = cafe.id === bestMatchCafe?.id ? '#FAD80D' : '#FFFFFF';
         const safeName = escapeHtml(cafe.name);
-        if (featuredIds.has(cafe.id)) {
-            const labelWidth = cafe.name.length * fontSize * 0.62;
-            const gap = radius + 6;
-            const mid = y + (fontSize * 0.35);
-            const candidates = [
-                { ax: x + gap, by: mid, end: false },
-                { ax: x - gap, by: mid, end: true },
-                { ax: x - (labelWidth / 2), by: y - radius - 6, end: false },
-                { ax: x - (labelWidth / 2), by: y + radius + fontSize + 2, end: false },
-                { ax: x + gap, by: y - radius - 4, end: false },
-                { ax: x - gap, by: y - radius - 4, end: true },
-                { ax: x + gap, by: y + radius + fontSize, end: false },
-                { ax: x - gap, by: y + radius + fontSize, end: true }
-            ];
-            const score = (c) => {
-                const box = labelBox(c.ax, c.by, labelWidth, c.end);
-                let cost = 0;
-                if (box.left < 6 || box.right > width - 6 || box.top < 4 || box.bottom > height - 4) cost += 100;
-                if (overlaps(box, arrowBox)) cost += 50;
-                cost += squares.filter((sq) => sq.id !== cafe.id && overlaps(box, sq)).length * 10;
-                cost += placed.filter((other) => overlaps(box, other)).length * 20;
-                return { c, box, cost };
-            };
-            const best = candidates.map(score).reduce((a, b) => (b.cost < a.cost ? b : a));
-            placed.push(best.box);
-            const anchor = best.c.end ? 'end' : 'start';
-            labels.push(`<text x="${best.c.ax}" y="${best.c.by}" text-anchor="${anchor}" font-size="${fontSize}" font-weight="700" fill="#111111" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${safeName}</text>`);
-        }
         return `
-            <g tabindex="0" role="button" aria-label="Buka detail ${safeName}" onclick="showDetail('${escapeHtml(cafe.id)}')">
+            <g tabindex="0" role="button" data-spot="${escapeHtml(cafe.id)}" aria-label="Buka detail ${safeName}" onclick="showDetail('${escapeHtml(cafe.id)}')">
                 <rect x="${x - radius}" y="${y - radius}" width="${radius * 2}" height="${radius * 2}" fill="${fill}" stroke="#111111" stroke-width="1.5"></rect>
                 <title>${safeName} | ${escapeHtml(cafe.neighborhood)} | ${escapeHtml(cafe.wifi || '--')} Mbps${hasConfidence(cafe) ? ` | ${t('confidenceBits', { score: cafe.confidenceScore || 0 })}` : ''}</title>
             </g>
@@ -1249,7 +1261,7 @@ function renderMapRadar() {
             <line x1="${padding}" y1="${height / 2}" x2="${width - padding}" y2="${height / 2}" stroke="rgba(17,17,17,0.3)" stroke-dasharray="6 6"></line>
             <line x1="${width / 2}" y1="${padding}" x2="${width / 2}" y2="${height - padding}" stroke="rgba(17,17,17,0.3)" stroke-dasharray="6 6"></line>
             ${dots}
-            <g aria-hidden="true" pointer-events="none">${labels.join('')}</g>
+            <g aria-hidden="true" pointer-events="none">${labels.join('')}${peeks.join('')}</g>
         </svg>
         <div class="map-radar__legend">
             <span><i class="is-best"></i> ${t('bestMatchLegend')}</span>
@@ -1257,6 +1269,17 @@ function renderMapRadar() {
             ${anyConfidence ? `<span>${t('markerSizeLegend')}</span>` : ''}
         </div>
     `;
+    const svg = container.querySelector('svg');
+    const peek = (event, show) => {
+        const spot = event.target.closest?.('g[data-spot]');
+        if (!spot) return;
+        const label = svg.querySelector(`.radar-peek[data-for="${CSS.escape(spot.dataset.spot)}"]`);
+        if (label) label.setAttribute('display', show ? 'inline' : 'none');
+    };
+    svg.addEventListener('pointerover', (event) => peek(event, true));
+    svg.addEventListener('pointerout', (event) => peek(event, false));
+    svg.addEventListener('focusin', (event) => peek(event, true));
+    svg.addEventListener('focusout', (event) => peek(event, false));
 }
 
 function renderAreaGrid() {

@@ -271,9 +271,25 @@ a {
     background: radial-gradient(circle, var(--yellow) 0 5px, transparent 5.5px);
 }
 
+.switch__track {
+    width: 20px;
+}
+
+.switch__track::after {
+    display: none;
+    top: 2px;
+    left: 6px;
+    width: 5px;
+    height: 10px;
+    background: transparent;
+    border: solid var(--ink);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    transition: none;
+}
+
 .switch input:checked + .switch__track::after {
-    transform: translateX(18px);
-    background: var(--ink);
+    display: block;
 }
 
 .mode-chip[aria-checked="true"],
@@ -787,11 +803,6 @@ a {
     line-height: 1.35;
 }
 
-@media (min-width: 901px) {
-    .list-note__scale {
-        display: none;
-    }
-}
 
 .trust-badge {
     display: block;
@@ -1529,4 +1540,13 @@ textarea.search-input {
 
 .panel[hidden] {
     display: none;
+}
+
+.map-radar g[data-spot] {
+    cursor: pointer;
+    outline: none;
+}
+
+.map-radar g[data-spot]:focus-visible rect {
+    stroke-width: 4;
 }
